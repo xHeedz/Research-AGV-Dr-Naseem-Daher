@@ -1,0 +1,2 @@
+source,rows,vehicles,median_s_per_vehicle,duplicate_rows,time_breaks,speed_nan,speed_above_200,stopped,accel_nan,accel_above_4,accel_above_8,accel_at_clip,accel_mismatch,gap_zero,gap_nan,gap_under_2m_moving,thw_under_0p3_moving,gap_jump_30m,wave_zero,wave_nan,wave_above_2m,lane_valid
+uah,30960,40,721.5,0.0,0.16196636481241913,0.0,0.0,0.00022609819121447027,0.0,0.0011950904392764858,0.00025839793281653745,0.0,0.0,0.5310723514211886,0.0,3.229974160206718e-05,0.005006459948320413,0.01708185053380783,0.04886950904392765,0.0,0.0,0.9728036175710595

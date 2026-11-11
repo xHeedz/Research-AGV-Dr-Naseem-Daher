@@ -20,6 +20,12 @@ Scenarios (networks generated under env/sumo_scenarios/planted/):
                 140 km/h x speedFactor), stronger keep right rule for every type, overtaking on the right only by
                 aggressive drivers (lcOvertakeRight), 15% trucks limited to 80 km/h (label "truck", not scored);
                 3000 veh/h; output in data/sumo_planted_de/
+    beirut      simulated Beirut style city centre (no Lebanese recordings exist yet): 4 x 4 grid of 150 m blocks,
+                2 lanes each way at 50 km/h, junctions without traffic lights (priority roads), dense demand
+                (2400 veh/h); driver mix shifted to aggressive (10 / 45 / 45); for every type: shorter minGap (1.5 m),
+                loose lane discipline (lcSigma 0.5), more pushy lane changing (lcAssertive x 1.5, lcCooperative 0.5),
+                more imprecise driving (sigma + 0.1); the type definitions themselves are unchanged, so the labels mean
+                the same as elsewhere; output in data/sumo_planted_lb/
 
 Driver types: IDM car following, SL2015 sublane lane changing (--lateral-resolution 0.8);
 tau / accel / decel / speedFactor / lcAssertive / sigma from the plan table. Lateral
@@ -81,9 +87,13 @@ US101_MAIN2_LANES = 5          # lanes after the weaving section (us101 sweep tr
 US101_DEMAND = (7000, 1200)      # veh/h on the main road and the on ramp (us101 scenario)       # highway, veh/h entering
 RUNS = ([("highway", d) for d in DENSITY] +
         [("urban", "medium"), ("merge", "medium"), ("roundabout", "medium"), ("weather", "medium"),
-         ("autobahn", "medium")])
+         ("autobahn", "medium"), ("beirut", "dense")])
 ENVIRONMENT = {"highway": "highway", "jam": "highway", "merge": "highway", "weather": "weather", "us101": "highway",
-               "urban": "urban", "roundabout": "urban", "autobahn": "highway"}
+               "urban": "urban", "roundabout": "urban", "autobahn": "highway", "beirut": "urban"}
+BEIRUT_MIX = {"conservative": 0.10, "normal": 0.45, "aggressive": 0.45}
+BEIRUT_ALL = dict(lcCooperative=0.5)
+BEIRUT_MIN_GAP, BEIRUT_LC_SIGMA, BEIRUT_N, BEIRUT_BLOCK = 1.5, 0.5, 4, 150.0
+OUT_DIR_LB = os.path.join(DATA_DIR, "sumo_planted_lb")
 OUT_DIR_DE = os.path.join(DATA_DIR, "sumo_planted_de")
 
 
@@ -160,7 +170,37 @@ def networks():
   <node id="e" x="4000" y="0" type="priority"/>""", """
   <edge id="abl" from="s" to="l" numLanes="3" speed="33.33"/>
   <edge id="abf" from="l" to="e" numLanes="3" speed="69.44"/>""")
+    # Beirut style grid: nodes g{i}{j}, two way edges b_{from}_{to}, 2 lanes, 50 km/h, priority junctions (no lights)
+    n, B = BEIRUT_N, BEIRUT_BLOCK
+    nodes = "\n".join(f'  <node id="g{i}{j}" x="{i * B}" y="{j * B}" type="priority"/>' for i in range(n) for j in range(n))
+    edges = []
+    for i in range(n):
+        for j in range(n):
+            for di, dj in ((1, 0), (0, 1)):
+                a, b = (i, j), (i + di, j + dj)
+                if b[0] < n and b[1] < n:
+                    for u, v in ((a, b), (b, a)):
+                        edges.append(f'  <edge id="b_{u[0]}{u[1]}_{v[0]}{v[1]}" from="g{u[0]}{u[1]}" to="g{v[0]}{v[1]}" '
+                                     f'numLanes="2" speed="13.89" priority="{2 if dj == 0 else 1}"/>')
+    nets["beirut"] = _netconvert("beirut", nodes, "\n".join(edges))
     return nets
+
+
+def beirut_routes():
+    """every row and column in both directions, plus L shaped routes turning at an inner junction"""
+    n = BEIRUT_N
+    paths = []
+    for k in range(n):
+        paths.append([(i, k) for i in range(n)])
+        paths.append([(k, j) for j in range(n)])
+    for a in (1, 2):
+        paths.append([(i, 0) for i in range(a + 1)] + [(a, j) for j in range(1, n)])
+        paths.append([(0, j) for j in range(a + 1)] + [(i, a) for i in range(1, n)])
+    out = []
+    for p in paths:
+        for q in (p, p[::-1]):
+            out.append(" ".join(f"b_{u[0]}{u[1]}_{v[0]}{v[1]}" for u, v in zip(q[:-1], q[1:])))
+    return [(f"br{i}", e, 1 / len(out)) for i, e in enumerate(out)]
 
 
 def routes(scenario):
@@ -169,6 +209,8 @@ def routes(scenario):
         return [("r0", "hw1 hw2", 1.0)]
     if scenario == "autobahn":
         return [("r0", "abl abf", 1.0)]
+    if scenario == "beirut":
+        return beirut_routes()
     if scenario == "merge":
         return [("main", "main1 acc main2", 0.8), ("onramp", "ramp acc main2", 0.2)]
     if scenario == "us101":      # shares of US101_DEMAND (main, ramp); 10% of each leaves at the off ramp
@@ -202,7 +244,8 @@ def demand(scenario, density):
         return DENSITY[density]
     if scenario == "us101":
         return sum(US101_DEMAND)
-    return {"jam": DENSITY["jam"], "urban": 1200, "merge": 3000, "roundabout": 1000, "autobahn": 3000}[scenario]
+    return {"jam": DENSITY["jam"], "urban": 1200, "merge": 3000, "roundabout": 1000, "autobahn": 3000,
+            "beirut": 2400}[scenario]
 
 
 def write_routes(path, scenario, density):
@@ -214,9 +257,13 @@ def write_routes(path, scenario, density):
             q[k] = round(q[k] * f, 3)
         if scenario == "autobahn":
             q.update(AUTOBAHN_ALL, **AUTOBAHN[name])
+        lc_sigma, min_gap = LC_SIGMA, MIN_GAP
+        if scenario == "beirut":
+            q.update(BEIRUT_ALL, lcAssertive=round(q["lcAssertive"] * 1.5, 2), sigma=round(min(q["sigma"] + 0.1, 1.0), 2))
+            lc_sigma, min_gap = BEIRUT_LC_SIGMA, BEIRUT_MIN_GAP
         attrs = " ".join(f'{k}="{v}"' for k, v in q.items())
-        lines.append(f'  <vType id="{name}" carFollowModel="{CAR_FOLLOW}" laneChangeModel="SL2015" lcSigma="{LC_SIGMA}" '
-                     f'minGap="{MIN_GAP}" speedDev="0.1" {attrs}/>')
+        lines.append(f'  <vType id="{name}" carFollowModel="{CAR_FOLLOW}" laneChangeModel="SL2015" lcSigma="{lc_sigma}" '
+                     f'minGap="{min_gap}" speedDev="0.1" {attrs}/>')
     if scenario == "autobahn":
         attrs = " ".join(f'{k}="{v}"' for k, v in TRUCK.items())
         lines.append(f'  <vType id="truck" carFollowModel="{CAR_FOLLOW}" laneChangeModel="SL2015" lcSigma="{LC_SIGMA}" '
@@ -224,7 +271,7 @@ def write_routes(path, scenario, density):
     total = demand(scenario, density)
     for rid, edges, share in routes(scenario):
         lines.append(f'  <route id="{rid}" edges="{edges}"/>')
-        mixes = dict(MIX)
+        mixes = dict(BEIRUT_MIX if scenario == "beirut" else MIX)
         if scenario == "autobahn":
             mixes = {k: v * (1 - TRUCK_SHARE) for k, v in MIX.items()} | {"truck": TRUCK_SHARE}
         for name, mix in mixes.items():
@@ -263,7 +310,7 @@ def run(job):
                 continue
             for vid, r in con.vehicle.getAllSubscriptionResults().items():
                 lead = r.get(tc.VAR_LEADER)
-                gap = float(lead[1]) + MIN_GAP if lead and lead[0] else 0.0
+                gap = float(lead[1]) + (BEIRUT_MIN_GAP if scenario == "beirut" else MIN_GAP) if lead and lead[0] else 0.0
                 rows.append((t, vid, vid.split("_")[0], r[tc.VAR_SPEED], r[tc.VAR_ACCELERATION], gap,
                              r[tc.VAR_LANEPOSITION_LAT], r[tc.VAR_LANE_INDEX], r[tc.VAR_ROAD_ID]))
     finally:
@@ -273,7 +320,7 @@ def run(job):
     from datasets.sumo_log import per_second
     ps = pd.concat([per_second(g).assign(vehicle_id=v, label=g["label"].iloc[0])
                     for v, g in raw.groupby("vehicle_id", sort=False) if len(g) >= 30], ignore_index=True)
-    out_dir = OUT_DIR_DE if scenario == "autobahn" else OUT_DIR
+    out_dir = {"autobahn": OUT_DIR_DE, "beirut": OUT_DIR_LB}.get(scenario, OUT_DIR)
     os.makedirs(out_dir, exist_ok=True)
     ps.to_csv(os.path.join(out_dir, f"{tag}.per_second.csv.gz"), index=False)
     if seed == 0:

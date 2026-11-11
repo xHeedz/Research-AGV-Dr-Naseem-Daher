@@ -1,0 +1,17 @@
+context,normal_reference_runs,test_drivers
+highway_low | free,2133,695
+highway_medium | congested,25,175
+highway_medium | dense,2947,363
+highway_medium | free,2154,862
+jam_jam | congested,9781,2289
+jam_jam | dense,661,288
+merge_medium | congested,3302,159
+merge_medium | dense,2736,1548
+merge_medium | free,324,0
+roundabout_medium | congested,103,157
+roundabout_medium | dense,443,252
+roundabout_medium | free,69,25
+urban_medium | dense,747,554
+urban_medium | free,27,27
+weather_medium | congested,1158,134
+weather_medium | dense,4810,1335
