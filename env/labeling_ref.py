@@ -41,6 +41,7 @@ ORDER = {"conservative": 0, "normal": 1, "aggressive": 2}
 
 EXT_FEATURES = ["idm_run", "idm_rec", "rel_limit_run", "rel_traffic_run", "danger_rec"]
 COUNTRY_FEATURES = ["country_de"]          # 1 for German roads (autobahn scenario, highD), 0 otherwise
+CONTEXT_FEATURES = ["ctx_pct"]             # rank of score_run among normal drivers of the same context (scripts/rag_agent.py)
 
 
 def danger_per_second(d):
@@ -90,7 +91,8 @@ def _wmean(x):
         return np.where(n > 0, np.where(k, x, 0.0).sum(axis=0) / np.maximum(n, 1), np.nan)
 
 
-def state_vector(terms, leader, n, horizon, environment, features, weights=REF_WEIGHTS, ext=None, country=None):
+def state_vector(terms, leader, n, horizon, environment, features, weights=REF_WEIGHTS, ext=None, country=None,
+                 ctx_ref=None):
     seen, lead = terms[:n], leader[:n]
     w = np.asarray(weights, float)
     run, rec = _wmean(seen), _wmean(seen[-RECENT_S:])
@@ -108,6 +110,9 @@ def state_vector(terms, leader, n, horizon, environment, features, weights=REF_W
     for e in ENVIRONMENTS:
         vals[f"env_{e}"] = 1.0 if environment == e else 0.0
     vals["country_de"] = 1.0 if country == "de" else 0.0
+    # ctx_ref: (horizon, K) sorted score_run of K retrieved normal drivers of this context after 1..horizon seconds
+    vals["ctx_pct"] = (float(np.searchsorted(ctx_ref[min(n, len(ctx_ref)) - 1], vals["score_run"]) / ctx_ref.shape[1])
+                       if ctx_ref is not None else 0.5)
     if ext is not None:
         x = ext[:n]
         er, ec = _wmean(x), _wmean(x[-RECENT_S:])
@@ -123,8 +128,10 @@ class LabelingRefEnv(gym.Env):
     metadata = {"render_modes": []}
 
     def __init__(self, sequences, classes=("conservative", "normal", "aggressive"), features=STATE_FEATURES,
-                 horizon=60, wait_cost=0.002, wait_growth=0.0, cost="flat", wait5=False, balance=True, risk=False):
+                 horizon=60, wait_cost=0.002, wait_growth=0.0, cost="flat", wait5=False, balance=True, risk=False,
+                 weights=REF_WEIGHTS):
         self.sequences = list(sequences)
+        self.weights = weights
         self.classes = tuple(classes)
         self.features = list(features)
         self.horizon, self.wait_cost, self.wait_growth = int(horizon), float(wait_cost), float(wait_growth)
@@ -160,7 +167,8 @@ class LabelingRefEnv(gym.Env):
     def _obs(self):
         s = self.sequences[self.i]
         return state_vector(s["terms"][self.t0:], s["leader"][self.t0:], self.n, self.horizon, s["environment"],
-                            self.features, ext=s["ext"][self.t0:] if "ext" in s else None, country=s.get("country"))
+                            self.features, weights=self.weights, ext=s["ext"][self.t0:] if "ext" in s else None,
+                            country=s.get("country"), ctx_ref=s.get("ctx_ref"))
 
     def _danger(self, j):
         s = self.sequences[self.i]

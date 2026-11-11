@@ -24,3 +24,9 @@ env/sumo_scenarios/planted/
 data/german_windows.csv.gz
 data/clean/
 data/sumo_planted_de/
+
+# raw simulation outputs and large regenerable tables (Nov 2026)
+data/sumo_continuous/
+data/sumo_planted_lb/
+data/gaussian_traces.csv.gz
+data/smoothing_windows_planted.csv.gz

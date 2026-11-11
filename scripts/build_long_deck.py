@@ -135,7 +135,8 @@ def title(s, kicker, text, n, crest):
     tb(s, MX, 0.42, 10, 0.3, kicker.upper(), size=11, color=MAROON, bold=True)
     tb(s, MX, 0.72, 11.2, 0.75, [[(text, {"font": HEAD, "size": 30, "color": INK})]])
     s.shapes.add_picture(crest, Inches(SW - MX - 0.42), Inches(0.42), Inches(0.42))
-    tb(s, SW - MX - 1.0, SH - 0.45, 1.0, 0.3, f"{n} / {TOTAL[0]}", size=10, color=MUTED, align=PP_ALIGN.RIGHT)
+    tb(s, SW - MX - 1.0, SH - 0.45, 1.0, 0.3, f"{n} / {TOTAL[0]}" if n <= TOTAL[0] else "extra", size=10, color=MUTED,
+       align=PP_ALIGN.RIGHT)
 
 
 def bullets(s, x, y, w, items, size=15, color=INK, dot=MAROON, step=0.55):
@@ -282,6 +283,269 @@ def s_title(prs, crest, logo, n):
 
 
 @slide
+def s_motivation(prs, crest, logo, n):
+    s = new(prs, dark=True)
+    vid = os.path.join(OUT_DIR, "motivation_video.mp4")
+    s.shapes.add_movie(vid, 0, 0, Inches(SW), Inches(SH), poster_frame_image=os.path.join(OUT_DIR, "motivation_video_poster.png"),
+                       mime_type="video/mp4")
+    return s
+
+
+def vocab(s, cards):
+    """4 x 2 grid of term cards: (badge, term, plain definition)"""
+    w, h, gx, gy = (SW - 2 * MX - 3 * 0.25) / 4, 2.45, 0.25, 0.25
+    for i, (badge, term, text) in enumerate(cards):
+        x, y = MX + (i % 4) * (w + gx), 1.75 + (i // 4) * (h + gy)
+        rect(s, x, y, w, h, TINT if (i + i // 4) % 2 == 0 else "F2F2F3")
+        bw = 0.62 if len(badge) <= 2 else 0.3 + 0.13 * len(badge)
+        b = labelled(s, x + 0.22, y + 0.22, bw, 0.62, badge, fill=MAROON, size=13,
+                     shape=MSO_SHAPE.OVAL if len(badge) <= 2 else MSO_SHAPE.ROUNDED_RECTANGLE)
+        if len(badge) > 2:
+            b.adjustments[0] = 0.5
+        tf = b.text_frame
+        tf.word_wrap = False
+        tf.margin_left = tf.margin_right = 0
+        tb(s, x + 0.22, y + 0.98, w - 0.4, 0.4, [[(term, {"bold": True, "size": 15, "color": INK})]])
+        tb(s, x + 0.22, y + 1.38, w - 0.4, 1.0, text, size=12, color=MUTED)
+
+
+@slide
+def s_vocab_problem(prs, crest, logo, n):
+    s = new(prs)
+    title(s, "Vocabulary  ·  1 of 3", "The problem in eight words", n, crest)
+    vocab(s, [("AI", "Aggressiveness Index", "One number from 0 to 100: how aggressively a car is driven. Higher means more "
+               "aggressive."),
+              ("10 s", "Window", "Each drive is cut into 10 second pieces. Every piece gets its own score."),
+              ("L", "Label", "The answer stored with the data: conservative, normal or aggressive."),
+              ("UAH", "UAH dataset", "Real drives in Spain. Six drivers drove calm and aggressive on purpose, filmed "
+               "from the dashboard."),
+              ("Σ", "Formula and weights", "Each signal gets a weight (how much it counts). The weighted sum is the score."),
+              ("27.5", "Cut-off", "A line on the score. Above 27.5 the window is called aggressive."),
+              ("SUMO", "Simulator", "Free traffic simulator. Cars are told to drive calm, normal or aggressive."),
+              ("GT", "Ground truth", "The true answer used to grade a model. In SUMO it is known, because we set it.")])
+    return s
+
+
+@slide
+def s_vocab_measure(prs, crest, logo, n):
+    s = new(prs)
+    title(s, "Vocabulary  ·  2 of 3", "What we measure, and how we grade it", n, crest)
+    vocab(s, [("v", "Speed vs limit", "100 km/h is fast in a 50 zone and slow in a 120 zone, so speed is compared to "
+               "the limit."),
+              ("gap", "Gap and headway", "Gap: metres to the car ahead. Headway: seconds to reach it. Under 1 s is close."),
+              ("TTC", "Time to collision", "If nobody brakes, seconds until the crash. Small means danger."),
+              ("a", "Acceleration", "How hard the driver speeds up or brakes (m/s²). Large values mean harsh driving."),
+              ("IDM", "IDM residual (physics)", "A textbook model says how a calm driver would accelerate here. This is "
+               "the difference."),
+              ("AUC", "AUC", "Take one aggressive and one normal window: how often does the aggressive one score higher? "
+               "0.5 coin flip, 1 perfect."),
+              ("%", "Accuracy", "Share of drivers labelled correctly, averaged over the three classes."),
+              ("LODO", "Leave one driver out", "Train on five drivers, test on the sixth, repeat. The test driver is "
+               "always a stranger.")])
+    return s
+
+
+@slide
+def s_vocab_learning(prs, crest, logo, n):
+    s = new(prs)
+    title(s, "Vocabulary  ·  3 of 3", "The learning part", n, crest)
+    vocab(s, [("RL", "Reinforcement learning", "Learning by trial and error: actions that earn reward get repeated."),
+              ("Ag", "Agent", "The program that watches a driver second by second and decides when to give a label."),
+              ("R", "Reward", "Points for the agent: plus for a right label, minus for a wrong one, a small cost per "
+               "second of waiting."),
+              ("S", "State", "What the agent sees each second: score so far, recent score, road type, signals."),
+              ("PPO · DQN", "PPO and DQN", "Two standard ways to train an agent. PPO learns what to press, DQN learns "
+               "how good each button is."),
+              ("KAN", "KAN", "A small network where each input passes through its own learned curve. Every curve can "
+               "be plotted."),
+              ("FSM", "State machine (FSM)", "A switch with fixed rules: on a highway use the highway expert, in town "
+               "the urban one."),
+              ("RAG", "RAG", "Look up similar past situations first, then judge the driver relative to them.")])
+    return s
+
+
+@slide
+def s_vocab_core(prs, crest, logo, n):
+    s = new(prs)
+    title(s, "Vocabulary", "Eight words for this talk", n, crest)
+    vocab(s, [("AI", "Aggressiveness Index", "One number from 0 to 100: how aggressively a car is driven."),
+              ("10 s", "Window", "Each drive is cut into 10 second pieces. Every piece gets its own score."),
+              ("L", "Label", "The answer stored with the data: conservative, normal or aggressive."),
+              ("27.5", "Cut-off", "A line on the score. Above it the window is called aggressive."),
+              ("SUMO", "Simulator", "Free traffic simulator where we choose how each car drives, so the truth is known."),
+              ("Ag", "Agent", "A program that watches a driver second by second and gives its answer."),
+              ("μ σ", "Mean and spread", "The best guess (μ) and how unsure it is (σ). A small σ means confident."),
+              ("AUC", "AUC", "Take one aggressive and one normal driver: how often does the aggressive one score higher? "
+               "0.5 coin flip, 1 perfect.")])
+    return s
+
+
+@slide
+def s_backup_divider(prs, crest, logo, n):
+    s = new(prs, dark=True)
+    tb(s, MX, 2.6, 11, 0.4, "END OF THE PRESENTATION", size=13, color="E8C9CE", bold=True)
+    tb(s, MX, 3.1, 11.5, 1.0, [[("Extra explanations", {"font": HEAD, "size": 44, "color": WHITE})]])
+    tb(s, MX, 4.3, 11.5, 0.6, "vocabulary · equations · audit · smoothing · signals · KAN · agents · Germany · RAG · "
+       "intervention · glossary", size=16, color="E8C9CE")
+    return s
+
+
+@slide
+def s_gaussian(prs, crest, logo, n):
+    s = new(prs)
+    title(s, "New direction", "No cut-offs: a mean and a spread", n, crest)
+    fig = os.path.join(FIG_DIR, "pres_gaussian.png")
+    if os.path.exists(fig):
+        s.shapes.add_picture(fig, Inches(MX), Inches(1.5), Inches(8.2))
+    path = os.path.join(DATA_DIR, "gaussian_agent.csv")
+    if os.path.exists(path):
+        r = pd.read_csv(path)
+        r = r[(r["environment"] == "all") & (r["seconds"] == 60)].groupby("method")[["spearman", "coverage90", "mean_sigma"]].mean()
+        rows = [["after 60 s", "rank corr.", "in 90% band"]]
+        for m in ("PPO Gaussian", "direct (NLL)", "formula + calibration"):
+            if m in r.index:
+                rows.append([m, f"{r.loc[m, 'spearman']:.2f}", f"{r.loc[m, 'coverage90']:.0%}"])
+        table(s, 9.1, 1.6, 3.65, 2.2, rows, col_w=[1.65, 1.0, 1.0], size=11)
+    bullets(s, 9.1, 4.1, 3.65, ["every car has its own z, 0 to 1", "agent outputs μ and σ each second",
+                                "reward: log-likelihood of the true z", "σ shrinks as it watches longer"], size=13, step=0.55)
+    return s
+
+
+@slide
+def s_irl(prs, crest, logo, n):
+    s = new(prs)
+    title(s, "New direction", "Inverse RL: each driver's own reward, with a band", n, crest)
+    fig = os.path.join(FIG_DIR, "pres_irl.png")
+    if os.path.exists(fig):
+        s.shapes.add_picture(fig, Inches(MX), Inches(1.5), Inches(8.2))
+    path = os.path.join(DATA_DIR, "irl_continuous_summary.csv")
+    if os.path.exists(path):
+        r = pd.read_csv(path).iloc[0]
+        tb(s, 9.1, 1.55, 3.7, 1.1, [[(f"{r['spearman_mu_z']:.2f}", {**NUM, "size": 40, "color": MAROON})],
+                                    [("rank correlation with the true z", {"size": 12})]])
+        tb(s, 9.1, 2.85, 3.7, 1.1, [[(f"{r['coverage90']:.0%}", {**NUM, "size": 40, "color": MAROON})],
+                                    [("of true values inside the 90% band", {"size": 12})]])
+    bullets(s, 9.1, 4.25, 3.7, ["learns what each driver prefers: speed, gap, comfort",
+                                "band from drivers with as much data",
+                                "Gaussian agent ranks better: 0.88"], size=13, step=0.62)
+    return s
+
+
+@slide
+def s_cutoff_smoothing(prs, crest, logo, n):
+    s = new(prs)
+    title(s, "Label audit", "Hard cut-off vs gradual reality, and smoothing", n, crest)
+    sys.path.insert(0, ROOT)
+    from datasets.windows import TERM_COLS
+    from model.aggressiveness_model import REF_CUTOFFS, reference_score
+    w = pd.read_csv(os.path.join(DATA_DIR, "clean", "windows_uah.csv.gz"))
+    w = w[w["label"].isin(["normal", "aggressive"])]
+    sc = reference_score(w[TERM_COLS].to_numpy())
+    edges = [0, 15, 20, 25, 27.5, 30, 35, 40, 100]
+    names = ["<15", "15-20", "20-25", "25-27.5", "27.5-30", "30-35", "35-40", ">40"]
+    share = (w["label"] == "aggressive").groupby(pd.cut(sc, edges)).mean().to_numpy()
+    near = float(((np.abs(sc - REF_CUTOFFS[1]) <= 2) | (np.abs(sc - REF_CUTOFFS[0]) <= 2)).mean())
+    cd = CategoryChartData()
+    cd.categories = names
+    cd.add_series("share from aggressive trips", [round(100 * v, 1) for v in share])
+    cd.add_series("hard cut-off label", [0, 0, 0, 0, 100, 100, 100, 100])
+    ch = s.shapes.add_chart(XL_CHART_TYPE.LINE_MARKERS, Inches(MX), Inches(1.5), Inches(6.9), Inches(4.6), cd).chart
+    style_chart(ch, size=11)
+    for ser, c, wdt in zip(ch.plots[0].series, (MAROON, GREY), (3.25, 2.0)):
+        ser.format.line.color.rgb = rgb(c)
+        ser.format.line.width = Pt(wdt)
+        ser.marker.format.fill.solid()
+        ser.marker.format.fill.fore_color.rgb = rgb(c)
+        ser.marker.format.line.color.rgb = rgb(c)
+        ser.smooth = False
+    ch.plots[0].series[1].format.line.dash_style = 4
+    va = ch.value_axis
+    va.minimum_scale, va.maximum_scale, va.major_unit = 0, 100, 25
+    va.major_gridlines.format.line.color.rgb = rgb(LINE)
+    va.tick_labels.number_format, va.tick_labels.number_format_is_linked = '0"%"', False
+    ch.category_axis.has_title = True
+    ch.category_axis.axis_title.text_frame.text = "formula score (UAH 10 s windows)"
+    ch.category_axis.axis_title.text_frame.paragraphs[0].runs[0].font.size = Pt(11)
+    acc = {}
+    for data, f in (("UAH", "smoothing_windows.csv"), ("SUMO", "smoothing_windows_planted.csv.gz")):
+        x = pd.read_csv(os.path.join(DATA_DIR, f))
+        y = x["label"] == "aggressive"
+        sure = x["band"] != "borderline"
+        acc[data] = [((x["hard"] == "aggressive") == y).mean(), ((x["prob"] >= 0.5) == y).mean(),
+                     ((x.loc[sure, "band"] == "aggressive") == y[sure]).mean(), ((x["hyst"] == "aggressive") == y).mean()]
+    rows = [["accuracy", "UAH", "SUMO"]]
+    rows += [[nm, f"{acc['UAH'][i]:.1%}", f"{acc['SUMO'][i]:.1%}"]
+             for i, nm in enumerate(["hard cut-off", "probability", "borderline band", "hysteresis"])]
+    table(s, 7.75, 1.6, 5.0, 2.7, rows, col_w=[2.2, 1.4, 1.4], size=13,
+          cell_fill=lambda r, c: "EBD3A8" if r == 3 and c > 0 else None)
+    tb(s, 7.75, 4.45, 1.6, 1.0, [[(f"{near:.0%}", {**NUM, "size": 30, "color": MAROON})]])
+    tb(s, 9.2, 4.55, 3.55, 0.8, "of windows sit within 2 points of a cut-off", size=13)
+    bullets(s, 7.75, 5.45, 5.0, ["one point can flip the label", "band 25 to 30: 'not sure yet', keep watching"],
+            size=13, step=0.45)
+    return s
+
+
+@slide
+def s_kan_formula(prs, crest, logo, n):
+    s = new(prs)
+    title(s, "Learned formula", "The KAN learns each shape; the formula takes them", n, crest)
+    s.shapes.add_picture(os.path.join(FIG_DIR, "kan_curves.png"), Inches(MX), Inches(1.5), height=Inches(5.1))
+    tb(s, 7.9, 1.5, 4.9, 0.5, [[("AI = 100 · ( w₁ v³ + w₂ |a| + w₃ g² + w₄ ℓ )", {"size": 16, "color": INK})]])
+    k = pd.read_csv(os.path.join(DATA_DIR, "kan_shapes_formula.csv")).set_index("variant")
+    rows = [["formula", "UAH", "SUMO"]]
+    vals = {}
+    for i, (v, lab) in enumerate((("reference", "reference"), ("accel straight", "accel straight"),
+                                   ("speed curved", "speed curved"), ("KAN shapes (both)", "both")), 1):
+        rows.append([lab, f"{k.loc[v, 'uah_lodo']:.3f}", f"{k.loc[v, 'sumo_A_vs_N']:.3f}"])
+        vals[(i, 1)], vals[(i, 2)] = k.loc[v, "uah_lodo"], k.loc[v, "sumo_A_vs_N"]
+    table(s, 7.9, 2.15, 4.85, 2.6, rows, col_w=[2.25, 1.3, 1.3], size=13,
+          cell_fill=lambda i, j: heat(vals[(i, j)], 0.83, 0.88) if (i, j) in vals else None)
+    tb(s, 7.9, 4.8, 4.85, 0.3, "AUC: UAH driver left out · SUMO aggressive vs normal", size=10, color=MUTED)
+    bullets(s, 7.9, 5.3, 4.85, ["KAN: acceleration straight, speed curved", "both shapes: 0.841 → 0.865 on real drivers"],
+            size=13, step=0.45)
+    return s
+
+
+@slide
+def s_germany(prs, crest, logo, n):
+    s = new(prs)
+    title(s, "Germany", "From American roads to the German autobahn", n, crest)
+    s.shapes.add_picture(os.path.join(FIG_DIR, "autobahn.gif"), Inches(MX), Inches(1.4), Inches(SW - 2 * MX))
+    g = pd.read_csv(os.path.join(DATA_DIR, "german_seeds.csv"))
+    keys = ["A_naive", "B_relative", "C_de_onehot", "D_de_only"]
+    cd = CategoryChartData()
+    cd.categories = ["A: old inputs", "B: + relative", "C: + German", "D: German only"]
+    for sd in sorted(g["seed"].unique()):
+        v = g[g["seed"] == sd].set_index("agent")["balanced_acc"]
+        cd.add_series(f"seed {sd}", [round(100 * v.get(k, np.nan), 1) for k in keys])
+    m = g.groupby("agent")["balanced_acc"].mean()
+    cd.add_series("mean", [round(100 * m.get(k, np.nan), 1) for k in keys])
+    ch = s.shapes.add_chart(XL_CHART_TYPE.LINE_MARKERS, Inches(MX), Inches(4.45), Inches(6.3), Inches(2.75), cd).chart
+    style_chart(ch, size=10, legend=False)
+    for i, ser in enumerate(ch.plots[0].series):
+        last = i == len(ch.plots[0].series) - 1
+        ser.format.line.fill.background()
+        ser.marker.style = 8 if last else 2
+        ser.marker.size = 13 if last else 8
+        c = MAROON if last else GREY
+        ser.marker.format.fill.solid()
+        ser.marker.format.fill.fore_color.rgb = rgb(c)
+        ser.marker.format.line.color.rgb = rgb(c)
+    va = ch.value_axis
+    va.minimum_scale, va.maximum_scale, va.major_unit = 65, 85, 5
+    va.major_gridlines.format.line.color.rgb = rgb(LINE)
+    va.tick_labels.number_format, va.tick_labels.number_format_is_linked = '0"%"', False
+    tb(s, 7.1, 4.5, 2.4, 1.2, [[(f"{100 * m['B_relative']:.1f}%", {**NUM, "size": 32, "color": MAROON})],
+                               [("never saw a German road", {"size": 12})]])
+    h = pd.read_csv(os.path.join(DATA_DIR, "german_highd_rules.csv")).set_index("rule")
+    table(s, 9.6, 4.55, 3.15, 1.3, [["real highD", "AUC"], ["tailgating", f"{h.loc['tailgating', 'auc_extended']:.2f}"],
+                                    ["speeding", f"{h.loc['speeding', 'auc_extended']:.2f}"]], col_w=[1.95, 1.2], size=12)
+    bullets(s, 7.1, 6.05, 5.65, ["relative speeds + physics carry over between countries",
+                                 "grey: each training seed, maroon: mean"], size=12, step=0.4)
+    return s
+
+
+@slide
 def s_pipeline(prs, crest, logo, n):
     s = new(prs)
     title(s, "Overview", "Pipeline", n, crest)
@@ -315,7 +579,7 @@ def s_pipeline(prs, crest, logo, n):
 @slide
 def s_equations(prs, crest, logo, n):
     s = new(prs)
-    title(s, "Model", "Equations", n, crest)
+    title(s, "Reference", "Equations", n, crest)
     w = j("extended_weights.json")["weights"]
     rows = [["model", "equation"],
             ["Reference", "AI = 100 · Σ wₖ xₖ / Σ wₖ   (known terms only)"],
@@ -404,7 +668,7 @@ def s_audit_cases(prs, crest, logo, n):
 @slide
 def s_audit_video(prs, crest, logo, n):
     s = new(prs)
-    title(s, "Label audit", "The same two windows on video", n, crest)
+    title(s, "Label audit", "Two disagreements, on video", n, crest)
     w = (SW - 2 * MX - 0.4) / 2
     h = w * 9 / 16
     for i, c in enumerate(("02", "10")):
@@ -412,8 +676,9 @@ def s_audit_video(prs, crest, logo, n):
         s.shapes.add_movie(os.path.join(AUDIT, "clips", f"{c}.mp4"), Inches(x), Inches(1.75), Inches(w), Inches(h),
                            poster_frame_image=os.path.join(AUDIT, "clips", f"{c}.mp4.png"), mime_type="video/mp4")
         circle_num(s, x - 0.15, 1.6, i + 1, d=0.45)
-        bullets(s, x, 1.9 + h, w, [["labelled aggressive · closing in at the end", "labelled normal · ordinary motorway driving"][i]],
-                size=14)
+        bullets(s, x, 1.9 + h, w, [["label aggressive · formula calm (23.8)", "gap closes 52 m → 13 m: the label was right"],
+                                   ["label normal · formula aggressive (31.7)", "105 km/h in a 120 zone: the formula was wrong"]][i],
+                size=14, step=0.45)
     notes(s, "The road video of the two windows, 10 s each, synchronised the way UAH's reader tool does it. All 22 sampled "
              "windows are in the label_audit folder (index.html), with review.csv for the manual verdict.")
     return s
@@ -861,13 +1126,179 @@ def s_rag(prs, crest, logo, n):
 
 
 @slide
+def s_done_divider(prs, crest, logo, n):
+    s = new(prs, dark=True)
+    tb(s, MX, 2.3, 11, 0.4, "NEXT STEPS, DONE", size=13, color="E8C9CE", bold=True)
+    tb(s, MX, 2.8, 11.5, 1.0, [[("The six next steps, tried", {"font": HEAD, "size": 44, "color": WHITE})]])
+    items = ["smoothing", "KAN shapes", "RAG context", "German seeds", "DriveDNA", "intervention"]
+    w = (SW - 2 * MX - 5 * 0.2) / 6
+    for i, t in enumerate(items):
+        x = MX + i * (w + 0.2)
+        rect(s, x, 4.4, w, 1.3, "5E1724")
+        circle_num(s, x + 0.2, 4.6, i + 1, d=0.45, fill=GOLD)
+        tb(s, x + 0.2, 5.15, w - 0.3, 0.4, t, size=14, color=WHITE if i != 4 else "B59A9F")
+    tb(s, MX, 6.1, 11, 0.4, "5: still waiting for access", size=12, color="B59A9F")
+    return s
+
+
+@slide
+def s_done_smoothing(prs, crest, logo, n):
+    s = new(prs)
+    title(s, "Next step 1  ·  smoothing", "Smoothing holds on a second dataset", n, crest)
+    acc = {}
+    for data, f in (("UAH", "smoothing_windows.csv"), ("SUMO", "smoothing_windows_planted.csv.gz")):
+        w = pd.read_csv(os.path.join(DATA_DIR, f))
+        y = w["label"] == "aggressive"
+        sure = w["band"] != "borderline"
+        acc[data] = [((w["hard"] == "aggressive") == y).mean(), ((w["prob"] >= 0.5) == y).mean(),
+                     ((w.loc[sure, "band"] == "aggressive") == y[sure]).mean(), ((w["hyst"] == "aggressive") == y).mean(),
+                     1 - sure.mean()]
+    names = ["hard cut-off", "probability", "borderline band", "hysteresis"]
+    rows = [["method", "UAH (real)", "SUMO (simulated)"]]
+    rows += [[nm, f"{acc['UAH'][i]:.1%}", f"{acc['SUMO'][i]:.1%}"] for i, nm in enumerate(names)]
+    rows.append(["undecided (band)", f"{acc['UAH'][4]:.0%}", f"{acc['SUMO'][4]:.0%}"])
+    table(s, MX, 1.6, 7.6, 3.9, rows, col_w=[2.8, 2.4, 2.4], size=15,
+          cell_fill=lambda r, c: "EBD3A8" if r == 3 and c > 0 else None)
+    tb(s, 8.7, 1.6, 4.0, 0.4, "where P(aggressive) = 50%", size=13, color=MUTED)
+    for j, (lab, v) in enumerate((("UAH", "30.3"), ("SUMO", "26.9"))):
+        tb(s, 8.7 + j * 2.0, 2.0, 1.9, 1.2, [[(v, {**NUM, "size": 40, "color": MAROON if j == 0 else GREY})], [(lab, {"size": 13})]])
+    bullets(s, 8.7, 3.6, 4.0, ["band best on both datasets", "cut-off 27.5 fits SUMO, too low for UAH",
+                               "hysteresis: fewest false alarms, more misses"], size=14, step=0.6)
+    return s
+
+
+@slide
+def s_done_kan(prs, crest, logo, n):
+    s = new(prs)
+    title(s, "Learned formula", "The formula with the shapes the KAN learned", n, crest)
+    k = pd.read_csv(os.path.join(DATA_DIR, "kan_shapes_formula.csv")).set_index("variant")
+    tb(s, MX, 1.55, 12, 0.6, [[("AI = 100 · ( w₁ v³  +  w₂ |a|  +  w₃ g²  +  w₄ ℓ )", {"size": 22, "color": INK})]])
+    tb(s, MX, 2.1, 12, 0.4, "v speed / 150 · a acceleration / 5 · g closeness to the car ahead · ℓ lane offset", size=12,
+       color=MUTED)
+    order = ["reference", "accel straight", "speed curved", "KAN shapes (both)"]
+    rows = [["formula", "weights (v, a, g, ℓ)", "UAH, driver left out", "SUMO aggr. vs normal", "SUMO normal vs cons."]]
+    vals = {}
+    for i, v in enumerate(order, 1):
+        r = k.loc[v]
+        rows.append([v, r["weights"], f"{r['uah_lodo']:.3f}", f"{r['sumo_A_vs_N']:.3f}", f"{r['sumo_N_vs_C']:.3f}"])
+        for j, c in enumerate(("uah_lodo", "sumo_A_vs_N", "sumo_N_vs_C"), 2):
+            vals[(i, j)] = r[c]
+    table(s, MX, 2.75, 12.1, 2.9, rows, col_w=[2.6, 2.5, 2.3, 2.4, 2.3], size=14,
+          cell_fill=lambda i, j: heat(vals[(i, j)], 0.76, 0.88) if (i, j) in vals else None)
+    bullets(s, MX, 5.95, 12, ["better on real drivers (0.841 → 0.865) and on SUMO aggressive vs normal",
+                              "slightly worse at telling normal from conservative"], size=14, step=0.5)
+    return s
+
+
+@slide
+def s_done_rag(prs, crest, logo, n):
+    s = new(prs)
+    title(s, "RAG", "How RAG ties in: context inside the agent", n, crest)
+    steps = [("driver so far", "score after n seconds"), ("retrieve", "normal drivers, same road\nand traffic state"),
+             ("rank", "ctx_pct: 0.5 = typical\nhere, 1 = above all"), ("agent", "one more input")]
+    w = 2.7
+    for i, (t, sub) in enumerate(steps):
+        x = MX + i * (w + 0.35)
+        labelled(s, x, 1.65, w, 1.3, f"{t}\n{sub}", fill=TINT if i == 0 else MAROON, color=MAROON if i == 0 else WHITE, size=16)
+        if i:
+            arrow(s, x - 0.33, 2.3, x - 0.02, 2.3)
+    path = os.path.join(DATA_DIR, "rag_agent.csv")
+    if os.path.exists(path):
+        r = pd.read_csv(path)
+        g = r.groupby(["agent", "environment"])["balanced_acc"].agg(["mean", "std", "count"])
+        envs = ["all", "highway", "urban", "weather"]
+        rows = [["agent (PPO, 3 seeds)"] + envs]
+        for a in ("joint_risk", "joint_risk + RAG context"):
+            rows.append([a.replace("joint_risk", "extended state, risk reward")] +
+                        [f"{g.loc[(a, e), 'mean']:.1%} ± {g.loc[(a, e), 'std']:.1%}" for e in envs])
+        table(s, MX, 3.4, 8.6, 1.7, rows, col_w=[3.0, 1.4, 1.4, 1.4, 1.4], size=13)
+        d = g.loc[("joint_risk + RAG context", "all"), "mean"] - g.loc[("joint_risk", "all"), "mean"]
+        tb(s, 9.6, 3.35, 3.2, 1.3, [[(f"{100 * d:+.1f}", {**NUM, "size": 40, "color": MAROON})],
+                                    [("points, SUMO test drivers", {"size": 13})]])
+        bullets(s, MX, 5.5, 12, [f"seeds: {int(g.loc[('joint_risk', 'all'), 'count'])} per agent, test seeds 7 to 9",
+                                 "retrieval = exact match on road type and traffic state"], size=14, step=0.5)
+    return s
+
+
+@slide
+def s_done_german(prs, crest, logo, n):
+    s = new(prs)
+    title(s, "Germany", "German transfer over three seeds", n, crest)
+    path = os.path.join(DATA_DIR, "german_seeds.csv")
+    if os.path.exists(path):
+        g = pd.read_csv(path)
+        keys = ["A_naive", "B_relative", "C_de_onehot", "D_de_only"]
+        names = ["A: old inputs", "B: + relative", "C: + German, one-hot", "D: German only"]
+        cd = CategoryChartData()
+        cd.categories = names
+        seeds = sorted(g["seed"].unique())
+        for sd in seeds:
+            v = g[g["seed"] == sd].set_index("agent")["balanced_acc"]
+            cd.add_series(f"seed {sd}", [round(100 * v.get(k, np.nan), 1) for k in keys])
+        m = g.groupby("agent")["balanced_acc"].mean()
+        cd.add_series("mean", [round(100 * m.get(k, np.nan), 1) for k in keys])
+        ch = s.shapes.add_chart(XL_CHART_TYPE.LINE_MARKERS, Inches(MX), Inches(1.55), Inches(7.4), Inches(4.6), cd).chart
+        style_chart(ch, size=12)
+        for i, ser in enumerate(ch.plots[0].series):
+            last = i == len(ch.plots[0].series) - 1
+            ser.format.line.fill.background()
+            ser.marker.style = 8 if last else 2
+            ser.marker.size = 16 if last else 9
+            c = MAROON if last else GREY
+            ser.marker.format.fill.solid()
+            ser.marker.format.fill.fore_color.rgb = rgb(c)
+            ser.marker.format.line.color.rgb = rgb(c)
+        va = ch.value_axis
+        va.minimum_scale, va.maximum_scale, va.major_unit = 60, 90, 5
+        va.major_gridlines.format.line.color.rgb = rgb(LINE)
+        va.tick_labels.number_format, va.tick_labels.number_format_is_linked = '0"%"', False
+    h = pd.read_csv(os.path.join(DATA_DIR, "german_highd_rules.csv")).set_index("rule")
+    rows = [["highD rule", "windows", "extended AUC"]]
+    for rule in ("tailgating", "speeding"):
+        plain = {"gap2": "the gap", "speed and rel_limit": "speed"}.get(h.loc[rule, "without"], h.loc[rule, "without"])
+        rows.append([f"{rule}\n(without {plain})", f"{int(h.loc[rule, 'windows']):,}",
+                     f"{h.loc[rule, 'auc_extended']:.2f}"])
+    table(s, 8.4, 1.6, 4.35, 2.4, rows, col_w=[2.05, 1.1, 1.2], size=12)
+    bullets(s, 8.4, 4.4, 4.35, ["grey: one seed, maroon: mean", "each rule found without its own term"], size=13, step=0.55)
+    return s
+
+
+@slide
+def s_done_intervention(prs, crest, logo, n):
+    s = new(prs)
+    title(s, "Next step 6  ·  intervention", "Damping the flagged cars in SUMO", n, crest)
+    acts = [("acceleration", "throttle damping", "max accel 1.5 m/s²"), ("proximity", "keep distance", "headway 1.26 s"),
+            ("speed", "slow down", "no faster than the limit")]
+    for i, (part, act, sub) in enumerate(acts):
+        y = 1.65 + i * 0.95
+        labelled(s, MX, y, 2.1, 0.75, part, fill=TINT, color=MAROON, size=15)
+        arrow(s, MX + 2.15, y + 0.37, MX + 2.65, y + 0.37)
+        labelled(s, MX + 2.7, y, 2.6, 0.75, f"{act}\n{sub}", fill=MAROON, size=14)
+    tb(s, MX, 4.6, 5.3, 0.6, "largest part of a flagged car's score picks the action, for 10 s", size=12, color=MUTED)
+    rows = [["", "close calls\n(TTC < 3 s)", "hard brakes\nper car hour", "mean speed"]]
+    cols = ["ttc_under_3s_share", "hard_brakes_per_car_hour", "mean_speed_kmh"]
+    runs = {tag: pd.read_csv(os.path.join(DATA_DIR, f"intervention_sumo{tag}.csv")).groupby(["scenario", "condition"])[cols].mean()
+            for tag in ("", "_no_speed")}
+    for sc in ("highway", "merge"):
+        for lab, tag, cond in (("no intervention", "", "off"), ("all three actions", "", "on"), ("no slow-down", "_no_speed", "on")):
+            v = runs[tag].loc[(sc, cond)]
+            rows.append([f"{sc}: {lab}", f"{v.iloc[0]:.2%}", f"{v.iloc[1]:.1f}", f"{v.iloc[2]:.0f} km/h"])
+    table(s, 6.3, 1.6, 6.45, 3.6, rows, col_w=[2.25, 1.4, 1.4, 1.4], size=12)
+    bullets(s, MX, 5.4, 12.1, ["the index flags 97% of aggressive cars, 2% of conservative",
+                               "damping made close calls and hard braking worse: sudden changes make cars brake",
+                               "next: change the car gradually, test with a smaller step"], size=14, step=0.5)
+    return s
+
+
+@slide
 def s_next(prs, crest, logo, n):
     s = new(prs, dark=True)
     tb(s, MX, 0.6, 10, 0.4, "NEXT STEPS", size=13, color="E8C9CE", bold=True)
     tb(s, MX, 1.0, 11, 0.8, [[("What comes next", {"font": HEAD, "size": 34, "color": WHITE})]])
-    items = ["smooth the label: probability, band, hysteresis", "acceleration straight, speed curved (KAN)",
-             "context percentile (RAG) in the agent state", "German transfer: more seeds, each rule on highD",
-             "full DriveDNA once access is granted", "intervention (throttle damping) from the components"]
+    items = ["Gaussian agent on real drivers (needs a continuous truth: DriveSafe, rule violations)",
+             "inverse RL reward as extra input to the Gaussian agent", "KAN shapes in the formula (Dr. Daher)",
+             "German: more autobahn data for the one-hot agent", "full DriveDNA once access is granted",
+             "intervention: sudden damping made traffic worse; try gradual"]
     w = (SW - 2 * MX - 0.6) / 3
     for i, t in enumerate(items):
         x, y = MX + (i % 3) * (w + 0.3), 2.4 + (i // 3) * 2.2
@@ -882,17 +1313,61 @@ def s_next(prs, crest, logo, n):
     return s
 
 
-def set_simple_notes(prs):
-    """speaker notes from scripts/speaker_notes_long.py, one entry per slide, in slide order"""
+@slide
+def s_glossary(prs, crest, logo, n):
+    s = new(prs)
+    title(s, "Reference", "Glossary", n, crest)
+    terms = [("Ablation", "Remove one part, retrain, see whether it mattered."),
+             ("B-spline", "A smooth curve made of small pieces; how the KAN draws its curves."),
+             ("Borderline band", "Scores near the cut-off get 'not sure yet' instead of a label."),
+             ("Danger (d)", "0 to 1; grows as TTC drops under 4 s or headway under 1 s."),
+             ("DriveSafe", "UAH's own phone app score, used as a third opinion."),
+             ("Expert", "An agent trained on one road type only."),
+             ("False alarm / miss", "Normal called aggressive / aggressive called normal."),
+             ("highD", "Real German highway traffic filmed by drone."),
+             ("Hysteresis", "Switch the label only after the score stays past the line for a while."),
+             ("Leader", "The car directly ahead in the same lane."),
+             ("Margin", "Score minus the threshold; positive means aggressive."),
+             ("One-hot", "A yes / no flag per category, e.g. country_de = 1 in Germany."),
+             ("Physics-informed", "A signal built from a known physical model (IDM), not learned."),
+             ("Probability", "'60% aggressive' instead of a hard label, fitted to real data."),
+             ("Seed", "The random start of a simulation run; new seed, new traffic."),
+             ("Sigmoid", "An S-shaped curve that turns any number into 0 to 1."),
+             ("Training step", "One second of one driver seen by the agent; 1M steps take 2.6 min."),
+             ("Transfer", "Using a model trained in one country in another one.")]
+    half = (len(terms) + 1) // 2
+    cw = (SW - 2 * MX - 0.4) / 2
+    rh = (SH - 1.75 - 0.6) / half
+    for i, (t, d) in enumerate(terms):
+        x, y = MX + (i // half) * (cw + 0.4), 1.65 + (i % half) * rh
+        rect(s, x, y, cw, rh - 0.07, TINT if i % 2 == 0 else "F2F2F3", shape=MSO_SHAPE.RECTANGLE)
+        tb(s, x + 0.15, y, 2.1, rh - 0.07, [[(t, {"bold": True, "size": 13, "color": MAROON})]], anchor=MSO_ANCHOR.MIDDLE)
+        tb(s, x + 2.3, y, cw - 2.4, rh - 0.07, d, size=12, color=INK, anchor=MSO_ANCHOR.MIDDLE)
+    return s
+
+
+PRESENTED = ["s_title", "s_motivation", "s_vocab_core", "s_pipeline", "s_audit_matrix", "s_audit_video",
+             "s_cutoff_smoothing", "s_signals", "s_kan_formula", "s_training", "s_waterfall", "s_fsm", "s_gaussian",
+             "s_irl", "s_done_rag", "s_germany", "s_next",
+             # reference for the audience, at the end, skipped in the talk
+             "s_vocab_problem", "s_vocab_measure", "s_vocab_learning", "s_equations", "s_glossary"]
+BACKUP = []
+
+
+def set_simple_notes(slides):
+    """speaker notes from scripts/speaker_notes_long.py, matched by slide function name"""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from speaker_notes_long import NOTES
-    assert len(NOTES) == len(prs.slides), (len(NOTES), len(prs.slides))
-    for s, n in zip(prs.slides, NOTES):
+    by = {n["fn"]: n for n in NOTES}
+    missing = [fn for _, fn in slides if fn not in by]
+    assert not missing, missing
+    for s, fn in slides:
+        n = by[fn]
         notes(s, "SAY: " + n["say"] + ("\n\nIF ASKED: " + n["asked"] if n.get("asked") else ""))
 
 
-def main():
-    os.makedirs(OUT_DIR, exist_ok=True)
+def build(names, out, first_number):
+    """one .pptx with the slides `names`; numbers from first_number (above TOTAL[0] the corner says 'backup')"""
     prs = Presentation(SRC)
     prs.slide_width, prs.slide_height = Inches(SW), Inches(SH)
     with zipfile.ZipFile(SRC) as z:
@@ -904,16 +1379,25 @@ def main():
     for sid in list(ids):
         prs.part.drop_rel(sid.rId)
         ids.remove(sid)
-    TOTAL[0] = len(SLIDES)
-    for i, f in enumerate(SLIDES):
-        r = f(prs, crest, logo, i + 1)
+    by = {f.__name__: f for f in SLIDES}
+    assert set(names) <= set(by), set(names) - set(by)
+    made = []
+    for i, name in enumerate(names):
+        r = by[name](prs, crest, logo, first_number + i)
         s, groups = r if isinstance(r, tuple) else (r, None)
         if groups:
             add_builds(s, groups)
         add_transition(s)
-    set_simple_notes(prs)
-    prs.save(OUT)
-    print("written", OUT, len(SLIDES), "slides")
+        made.append((s, name))
+    set_simple_notes(made)
+    prs.save(out)
+    print("written", out, len(names), "slides")
+
+
+def main():
+    os.makedirs(OUT_DIR, exist_ok=True)
+    TOTAL[0] = len(PRESENTED)
+    build(PRESENTED, OUT, 1)
 
 
 if __name__ == "__main__":
