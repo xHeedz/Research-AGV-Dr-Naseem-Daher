@@ -43,7 +43,7 @@ the recordings are licensed and are not part of the repository. each user reques
 
 ## 6. what is not in the repository
 
-tables with one row per car, window or episode of a licensed recording are not published, because the licences do not allow it. the scripts write them again from the recordings. `reproduce.py` reports such an output as `missing` in a fresh copy of the repository: there is no stored file to compare with. every summary table is stored.
+tables with one row per car, window, trip or episode of a licensed recording are not published, because the licences do not allow it. the scripts write them again from the recordings. `reproduce.py` reports such an output as `missing` in a fresh copy of the repository: there is no stored file to compare with. every summary table is stored.
 
 raw simulation logs are also left out because of their size. they come back identically from their seeds.
 

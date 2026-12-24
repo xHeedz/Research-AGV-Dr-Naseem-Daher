@@ -67,3 +67,7 @@ data/drivesafe_windows_memory.csv
 data/uah_windows.csv
 data/unlabelled_windows.csv.gz
 data/smoothing_windows.csv
+
+# one row per UAH-DriveSet trip or episode, removed from the history on 25 Dec 2026
+data/drivesafe_trips.csv
+data/labeling_rl_episodes_*.csv.gz

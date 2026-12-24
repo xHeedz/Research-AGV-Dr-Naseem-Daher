@@ -47,7 +47,7 @@ def test_clean_repository_passes(repo):
     assert check(repo)[0] == 0
 
 
-@pytest.mark.parametrize("path", REMOVED + ["data/ppo_new_cars.csv", "data/clean/uah.csv.gz"])
+@pytest.mark.parametrize("path", REMOVED[:-1] + ["data/labeling_rl_episodes_wait0.002.csv.gz", "data/ppo_new_cars.csv", "data/clean/uah.csv.gz"])
 def test_tracked_table_fails(repo, path):
     commit(repo, path)
     code, out = check(repo)
@@ -88,7 +88,7 @@ def test_names():
     for path in ("other/UAH_windows.csv", "data/uah_windows.csv.gz", "data/drivedna_windows.csv"):
         assert blocked(path, p)
     for path in ("data/uah_summary.json", "data/uah_relabel.csv", "scripts/drivesafe_windows_fixed.py",
-                 "data/ppo_after_seeds.csv"):
+                 "data/ppo_after_seeds.csv", "data/labeling_rl_planted_episodes_seed0.csv.gz"):
         assert blocked(path, p) is None
 
 
