@@ -1,10 +1,23 @@
 # next session: where to resume
 
-read `CLAUDE.md` first (working style, writing style, repo map, history), then this list. everything below is open; everything else from the October plan is done and written up in `docs/research_notebook/fall_2026_10_0*.md`.
+read `CLAUDE.md` first (working style, writing style, repo map, history), then this list.
+
+## current state (24 dec 2026)
+
+- final index: `model/final_index.py`, AI = 100 (0.35 speed^2 + 0.15 |accel| + 0.40 closeness^2 + 0.10 lane offset), a term without a signal is left out.
+- balanced accuracy on unseen UAH-DriveSet drivers: plain formula 81.9% (60 s), AI_opt 89.9% (60 s and memory), final PPO agent reading AI_opt 88.1% after 23 s on average (`scripts/ai_opt_robust.py`, `scripts/ppo_ai_opt.py`).
+- full account: `docs/reports/final_report_fall2026.pdf`. how to repeat every number: `docs/reproduce.md`, last comparison `docs/reproduce_result.csv`.
+- window tables made from licensed recordings are not in the repository; the scripts write them again from the recordings (`docs/reproduce.md`, sections 2 and 6).
+- open, from the limitations and future work of the final report: labelled drivers outside UAH-DriveSet (six so far), by the full DriveDNA dataset (465 drivers, access requested) or a rating study (at least ten people, about 200 short clips of German and Indian traffic); then jerk in the index, surrounding vehicles rated on drone recordings, recordings in Beirut.
+- open in `docs/research_notebook/fall_2026_11_11_reward_beirut.md`: reward runs that vary one cost at a time, Beirut network from OpenStreetMap, real Lebanese recordings.
+
+## older log (4 to 31 oct 2026, outdated)
+
+everything below records October as it was. its reference index, cut offs, test counts, file locations and open items are not the current state; the section above and the final report replace them.
 
 ## state at the end of 4 oct 2026
 
-- repo `main` on GitHub (`github.com/xHeedz/VIPP-201-SPRING-2025-2026-Dr-Naseem-Daher`), 68 tests pass (`python -m pytest -q`).
+- repo `main` on GitHub (`github.com/xHeedz/Research-AGV-Dr-Naseem-Daher`), 68 tests pass (`python -m pytest -q`).
 - reference index: `model/aggressiveness_model.py`, gap in metres, cut offs 29 / 42 (fitted). time headway variant: `headway_features`.
 - October deck: `../28:9:2026/Presentation/VIPP 301A Session Results October 2026.pptx` (18 slides), rebuilt by `python scripts/build_october_deck.py` (reads `data/`, so rerun after any new result).
 - full deck to present: `../28:9:2026/Presentation/VIPP 301A Project Recap and October 2026 Update.pptx` (45 slides: project recap 1 to 25, September session 26 to 29, October update 30 to 43, glossary, thank you), rebuilt by `python scripts/merge_recap_deck.py` after the October deck. the recap's own 9 charts do not render in Keynote (also in the original recap file); check them in PowerPoint.

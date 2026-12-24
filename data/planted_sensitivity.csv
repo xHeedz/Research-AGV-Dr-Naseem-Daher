@@ -1,0 +1,7 @@
+driver settings,road,cars,balanced_accuracy,auc
+planted table,highway_medium,1472,0.9290979800325052,0.9855409798003251
+planted table,merge_medium,1825,0.9885949943117178,0.9889514599924156
+planted table,urban_medium,696,0.9836956521739131,0.9990816223832528
+only headway and speed differ,highway_medium,1460,0.9616724738675958,0.9924283605276681
+only headway and speed differ,merge_medium,1810,0.9958505228360424,0.9997523559777236
+only headway and speed differ,urban_medium,696,0.990036231884058,0.9999119363929146

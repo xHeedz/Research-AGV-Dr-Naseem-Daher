@@ -25,14 +25,17 @@ import audit_datasets as A  # noqa: E402
 
 OUT = os.path.join(DATA_DIR, "clean")
 KEEP = ["source", "vid", "group", "label", "environment", "scenario", "t", "speed_kmh", "accel", "gap_m", "wave_m",
-        "leader", "density", "speed_limit_kmh", "traffic_kmh"]
+        "leader", "density", "speed_limit_kmh", "traffic_kmh", "lane", "direction"]
+# lane, direction: as recorded (NGSIM Lane_ID, 1 = leftmost; levelX laneId and drivingDirection; SUMO lane index,
+# 0 = rightmost); NaN where the source has none
 # speed limits: SUMO edges from scripts/planted_drivers.py; NGSIM and pNEUMA posted limits (assumed, not in the files):
 # US-101 and I-80 65 mph, Lankershim and Peachtree 35 mph, Athens urban 50 km/h
 EDGE_LIMIT = {"hw": 120.0, "main": 100.0, "acc": 100.0, "ramp": 80.0, "r_": 30.0, "_in": 50.0, "_out": 50.0,
-              "abl": 120.0, "abf": -1.0}         # autobahn: abf has no speed limit (-1, becomes NaN)
+              "abl": 120.0, "abf": -1.0, "b_": 50.0, "ia": 50.0}         # autobahn: abf has no speed limit (-1, becomes NaN)
 NGSIM_LIMIT = {"us-101": 104.6, "i-80": 104.6, "lankershim": 56.3, "peachtree": 56.3}
 PLANTED_ENV = {"highway": "highway", "jam": "highway", "merge": "highway", "weather": "weather",
-               "urban": "urban", "roundabout": "urban", "autobahn": "highway"}
+               "urban": "urban", "roundabout": "urban", "autobahn": "highway", "beirut": "urban",
+               "india": "urban", "indiajn": "urban"}
 
 
 def uah():
@@ -119,6 +122,8 @@ def drivedna():
 
 
 BUILD = {"uah": uah, "planted": planted, "planted_de": lambda: planted("sumo_planted_de"),
+         "planted_lb": lambda: planted("sumo_planted_lb"), "planted_in": lambda: planted("sumo_planted_in"),
+         "planted_fresh": lambda: planted("sumo_planted_fresh"),
          "ngsim us-101": ngsim("us-101", "highway"), "ngsim i-80": ngsim("i-80", "highway"),
          "ngsim lankershim": ngsim("lankershim", "urban"), "ngsim peachtree": ngsim("peachtree", "urban"),
          "pneuma": unlabelled(A.pneuma, "pneuma", "urban"),
@@ -146,10 +151,11 @@ def main(only):
             d = d.assign(vid=d["vehicle_id"])
         if "traffic_kmh" not in d:
             d["traffic_kmh"] = np.nan                                      # one car recorded (UAH)
-        d, log = clean(d, "planted" if name == "planted_de" else (name.split(" ")[0] if name.startswith(("ngsim", "drivedna")) else name))
+        d, log = clean(d, "planted" if name in ("planted_de", "planted_lb", "planted_in", "planted_fresh") else (name.split(" ")[0] if name.startswith(("ngsim", "drivedna")) else name))
         d = d.assign(source=name)
-        if "density" not in d:
-            d["density"] = float("nan")
+        for c in ("density", "lane", "direction"):
+            if c not in d:
+                d[c] = float("nan")
         d[KEEP].to_csv(fname(name), index=False)
         logs.append(log | {"source": name})
         print("  " + ", ".join(f"{k} {v}" for k, v in log.items() if k != "source"), flush=True)

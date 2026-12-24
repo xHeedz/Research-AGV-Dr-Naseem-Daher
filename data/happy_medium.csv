@@ -1,0 +1,9 @@
+,auc
+"ours, formula as is",0.8880729481968347
+"ours, 4 terms fitted",0.8803489578829023
+"theirs: DriveSafe's terms only (over 15%, under 0.5 s, harsh brakes, harsh accel)",0.8996216379832224
+ours + their terms,0.9332255902447462
+ours + 5 min memory,0.9490681484043934
+happy medium: ours + their terms + memory,0.9508150998875724
+"DriveSafe, last minute",0.9424219493211105
+"DriveSafe, trip so far",0.9924051932889388

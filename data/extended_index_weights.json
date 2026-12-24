@@ -1,0 +1,21 @@
+{
+  "terms": [
+    "speed^2",
+    "acceleration",
+    "closeness^2",
+    "lane offset",
+    "share over 15% of the limit",
+    "jerk 90th percentile / 1 m/s3"
+  ],
+  "weights": [
+    0.2102,
+    0.0681,
+    0.2326,
+    0.0526,
+    0.158,
+    0.2785
+  ],
+  "cut_off_all_six_drivers": 25.8,
+  "mean_index_aggressive": 32.09,
+  "mean_index_normal": 18.46
+}
