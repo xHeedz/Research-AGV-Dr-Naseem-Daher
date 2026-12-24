@@ -1,0 +1,10 @@
+scenario,view,cars,AUC_aggr_vs_normal
+autobahn,single ego,7491,0.7991761967047868
+autobahn,fused over egos,1848,0.8025939486045869
+autobahn,"fused, seen by >= 3 egos",1342,0.8502521273242988
+highway,single ego,4066,0.8664192752529218
+highway,fused over egos,1408,0.8828844329922866
+highway,"fused, seen by >= 3 egos",748,0.9173567977915804
+urban,single ego,2410,0.7237233407937339
+urban,fused over egos,684,0.9561239633347883
+urban,"fused, seen by >= 3 egos",438,0.9610272583915296

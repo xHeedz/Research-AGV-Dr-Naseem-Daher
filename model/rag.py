@@ -32,7 +32,7 @@ class Context:
     traffic_state: str = "unknown"   # free, dense, jam, unknown
     manoeuvre: str = "cruise"        # cruise, lane_change
     weather: str = "clear"           # clear, rain
-    region: str = "unknown"          # spain, united_states, greece, lebanon, germany, simulation
+    region: str = "unknown"          # uah, united_states, greece, lebanon, germany, simulation
     vehicle_class: str = "car"
     density: float = float("nan")    # vehicles per km per lane when known
 

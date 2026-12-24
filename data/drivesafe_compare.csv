@@ -1,0 +1,11 @@
+test,auc
+DriveSafe aggressive ratio,0.9924051932889388
+DriveSafe total score,0.9766772247686587
+our reference formula,0.8880729481968347
+our extended formula,0.9085628729568451
+fitted: DriveSafe sub-scores (driver left out),0.9878113378880913
+fitted: our 8 terms (driver left out),0.9174360027674479
+fitted: DriveSafe + new signals (driver left out),0.9891139842601401
+TRIP DriveSafe aggressive ratio,1.0
+TRIP our reference formula,0.9946524064171123
+TRIP our extended formula,0.983957219251337

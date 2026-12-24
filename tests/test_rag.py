@@ -38,8 +38,8 @@ def test_aggressive_reference_windows_never_used():
 
 
 def test_explain_cites_knowledge_file():
-    kv, path = load_knowledge("spain")
-    assert kv["following_s"] == "2" and path.endswith("spain.md")
-    txt = explain(np.array([0.69, 0.03, 0.57, 0.13]), Context("motorway", 120, region="spain"), 97.0, 80.0, 125.0, 12.0,
+    kv, path = load_knowledge("uah")
+    assert kv["following_s"] == "2" and path.endswith("uah.md")
+    txt = explain(np.array([0.69, 0.03, 0.57, 0.13]), Context("motorway", 120, region="uah"), 97.0, 80.0, 125.0, 12.0,
                   ("road_type",), 200)
-    assert "0.3 s time headway" in txt and "knowledge/spain.md" in txt and "flagged" in txt
+    assert "0.3 s time headway" in txt and "knowledge/uah.md" in txt and "flagged" in txt

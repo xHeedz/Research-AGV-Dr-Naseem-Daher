@@ -1,0 +1,7 @@
+,auc
+mine (KAN formula),0.9078072299576234
+theirs (DriveSafe cues),0.8996216379832224
+mine + theirs,0.952180446250973
+mine + 5 min memory,0.9322656317564646
+happy medium (mine + theirs + memory),0.9629810602784744
+DriveSafe app (last minute),0.9424219493211105

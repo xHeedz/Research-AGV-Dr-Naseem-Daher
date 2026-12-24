@@ -4,6 +4,7 @@ Printable speaker notes for the long presentation (one block per slide), from sc
     python scripts/speaker_notes_pdf.py
 writes ../26-10-2026/Speaker Notes.html and, with Google Chrome installed, Speaker Notes.pdf
 """
+import ast
 import html
 import os
 import subprocess
@@ -27,13 +28,28 @@ h2 { font-size: 13.5pt; margin: 2px 0 4px; }
 """
 
 
+def deck_order():
+    """PRESENTED and BACKUP slide lists of scripts/build_long_deck.py (read from the source, nothing imported)"""
+    tree = ast.parse(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_long_deck.py")).read())
+    lists = {t.id: ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+             for t in n.targets if isinstance(t, ast.Name) and t.id in ("PRESENTED", "BACKUP")}
+    return lists["PRESENTED"], lists["BACKUP"]
+
+
 def main():
+    presented, backup = deck_order()
+    by = {n["fn"]: n for n in NOTES}
     parts = [f"<!doctype html><html><head><meta charset='utf-8'><title>Speaker Notes</title><style>{CSS}</style></head><body>",
              "<h1>speaker notes: progress presentation</h1>",
-             f"<p class='small'>Hadi Al Shmaissani, VIPP 301A, Dr. Daher. {len(NOTES)} slides, about 30 s to 1 min each. "
-             "Grey line: what is on the screen. Pink box: what to say. Last line: a likely question.</p>"]
-    for i, n in enumerate(NOTES, 1):
-        parts.append(f"<div class='slide'><div class='n'>SLIDE {i}</div><h2>{html.escape(n['title'])}</h2>"
+             f"<p class='small'>Hadi Al Shmaissani, VIPP 301A, Dr. Daher. {len(presented)} slides, about 1 min "
+             "each. Grey line: what is on the screen. Pink box: what to say. Last line: a "
+             "likely question.</p>"]
+    for i, fn in enumerate(presented + backup, 1):
+        n = by[fn]
+        if backup and fn == backup[0]:
+            parts.append("<h1 style='margin-top:30px'>extra explanations (after the divider, only for questions)</h1>")
+        label = f"SLIDE {i}" if i <= len(presented) else "EXTRA"
+        parts.append(f"<div class='slide'><div class='n'>{label}</div><h2>{html.escape(n['title'])}</h2>"
                      f"<p class='shows'>{html.escape(n['shows'])}</p><div class='say'>{html.escape(n['say'])}</div>")
         if n.get("asked"):
             q, _, a = n["asked"].partition("? ")

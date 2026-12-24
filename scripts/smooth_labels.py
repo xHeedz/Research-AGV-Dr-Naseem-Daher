@@ -2,7 +2,7 @@
 Three ways to soften the hard cut-off (aggressive from 27.5) on the UAH 10 s windows, and what they do to the two audit
 groups (label aggressive / formula calm, label normal / formula aggressive).
 
-    python scripts/smooth_labels.py [--band 2.5] [--hold 2]
+    python scripts/smooth_labels.py [--band 2.5] [--hold 2] [--data uah|planted]
 
 1. probability: logistic P(aggressive trip | score), fitted leave-one-driver-out (each driver scored by a fit on the others)
 2. borderline band: score within +-band of the cut-off -> 'borderline' (the agent keeps watching instead of deciding)
@@ -63,11 +63,12 @@ def hysteresis(scores, upper, lower, hold):
     return out
 
 
-def main(band, hold):
-    w = pd.read_csv(os.path.join(DATA_DIR, "clean", "windows_uah.csv.gz"))
+def main(band, hold, data):
+    w = pd.read_csv(os.path.join(DATA_DIR, "clean", f"windows_{data}.csv.gz"))
     w = w[w["label"].isin(["normal", "aggressive"])].sort_values(["vid", "t0"]).reset_index(drop=True)
     w["score"] = reference_score(w[TERM_COLS].to_numpy())
-    w["driver"] = w["vid"].str.extract(r"-(D\d)-")[0]
+    # split unit for the probability fit: the driver on UAH, the simulation seed on the planted SUMO drivers
+    w["driver"] = w["vid"].str.extract(r"-(D\d)-")[0] if data == "uah" else w["group"].astype(str)
     w["hard"] = np.where(w["score"] >= CUT, "aggressive", "normal")
     w["prob"], p50 = probability(w)
     w["band"] = np.where(w["score"] >= CUT + band, "aggressive",
@@ -93,8 +94,8 @@ def main(band, hold):
     overall = {"hard": ((w["hard"] == "aggressive") == y).mean(), "prob>=0.5": ((w["prob"] >= 0.5) == y).mean(),
                "band (decided only)": ((w.loc[sure, "band"] == "aggressive") == y[sure]).mean(),
                "band share decided": sure.mean(), "hysteresis": ((w["hyst"] == "aggressive") == y).mean()}
-    w.drop(columns=TERM_COLS).to_csv(os.path.join(DATA_DIR, "smoothing_windows.csv"), index=False)
-    s.to_csv(os.path.join(DATA_DIR, "smoothing_summary.csv"), index=False)
+    w.drop(columns=TERM_COLS).to_csv(os.path.join(DATA_DIR, "smoothing_windows.csv" if data == "uah" else f"smoothing_windows_{data}.csv.gz"), index=False)
+    s.to_csv(os.path.join(DATA_DIR, "smoothing_summary.csv" if data == "uah" else f"smoothing_summary_{data}.csv"), index=False)
     pd.set_option("display.width", 200)
     print(s.round(3).to_string(index=False))
     print(f"score where P(aggressive) = 0.5: {p50:.1f}")
@@ -105,5 +106,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--band", type=float, default=2.5)
     p.add_argument("--hold", type=int, default=2)
+    p.add_argument("--data", default="uah", choices=["uah", "planted"])
     a = p.parse_args()
-    main(a.band, a.hold)
+    main(a.band, a.hold, a.data)

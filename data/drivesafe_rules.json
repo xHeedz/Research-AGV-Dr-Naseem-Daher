@@ -1,0 +1,100 @@
+{
+  "events_g": {
+    "acceleration level 1": {
+      "n": 171.0,
+      "p05": 0.045,
+      "median": 0.092
+    },
+    "acceleration level 2": {
+      "n": 4.0,
+      "p05": 0.034,
+      "median": 0.123
+    },
+    "braking level 1": {
+      "n": 231.0,
+      "p05": 0.108,
+      "median": 0.137
+    },
+    "braking level 2": {
+      "n": 42.0,
+      "p05": 0.189,
+      "median": 0.236
+    },
+    "braking level 3": {
+      "n": 5.0,
+      "p05": 0.438,
+      "median": 0.462
+    },
+    "turning level 1": {
+      "n": 173.0,
+      "p05": 0.044,
+      "median": 0.121
+    },
+    "turning level 2": {
+      "n": 26.0,
+      "p05": 0.07,
+      "median": 0.213
+    }
+  },
+  "scores": {
+    "s_acc": {
+      "intercept": 102.1,
+      "per_km": {
+        "low": -41.6,
+        "medium": -158.8
+      },
+      "r2": 0.963
+    },
+    "s_bra": {
+      "intercept": 102.5,
+      "per_km": {
+        "low": -44.6,
+        "medium": -191.4,
+        "high": -822.9
+      },
+      "r2": 0.978
+    },
+    "s_tur": {
+      "intercept": 99.9,
+      "per_km": {
+        "low": -73.0,
+        "medium": -312.6
+      },
+      "r2": 0.998
+    },
+    "aggressive_ratio": {
+      "r2": 0.957,
+      "weight_share": {
+        "acc": 0.038,
+        "bra": 0.019,
+        "tur": 0.023,
+        "weave": 0.022,
+        "drift": 0.016,
+        "speed": 0.443,
+        "follow": 0.439
+      }
+    }
+  },
+  "s_speed": {
+    "correlation_by_threshold": {
+      "over0": -0.691,
+      "over5": -0.823,
+      "over10": -0.885,
+      "over15": -0.911,
+      "over20": -0.841,
+      "over30": -0.796
+    },
+    "best": "over15"
+  },
+  "s_follow": {
+    "correlation_by_threshold": {
+      "thw0.5": -0.976,
+      "thw0.8": -0.865,
+      "thw1.0": -0.795,
+      "thw1.2": -0.738,
+      "thw1.5": -0.682,
+      "thw2.0": -0.637
+    },
+    "best": "thw0.5"
+  }
+}

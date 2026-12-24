@@ -2,7 +2,7 @@
 Context (model/rag.py) of a window from each data source: the retrieval key for the context score.
 
     uah_context      road type from the trip, speed limit from PROC_OPENSTREETMAP_DATA (median over the
-                     window), lane change from EVENTS_LIST_LANE_CHANGES, region spain, traffic unknown
+                     window), lane change from EVENTS_LIST_LANE_CHANGES, region uah, traffic unknown
     sumo_context     planted SUMO runs: road type and limit of the scenario, traffic state from the demand
                      level, rain for the weather scenario, lane change from the lane id, region simulation
     ngsim_context    road type (freeway -> motorway, arterial -> intersection), typical US limits (not in the
@@ -28,7 +28,7 @@ def _state_from_density(d, free=20.0, jam=40.0):
 
 def uah_context(r):
     return Context(road_type=r["road"], speed_limit_kmh=float(r["limit"]),
-                   manoeuvre="lane_change" if r["lane_change"] else "cruise", region="spain")
+                   manoeuvre="lane_change" if r["lane_change"] else "cruise", region="uah")
 
 
 def sumo_context(r):

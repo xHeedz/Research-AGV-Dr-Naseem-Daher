@@ -1,0 +1,50 @@
+inputs,road,cars,auc,balanced_acc
+four terms,"Highway, light traffic",486,0.9138,0.8356
+four terms,"Highway, medium traffic",969,0.9189,0.8618
+four terms,Jam,1785,0.9397,0.889
+four terms,Merge,1223,0.9412,0.9288
+four terms,Roundabout,364,0.9997,0.9722
+four terms,Intersection,468,0.9821,0.8177
+four terms,Bad weather,1005,0.89,0.771
+four terms + speed over the limit,"Highway, light traffic",486,0.9207,0.8601
+four terms + speed over the limit,"Highway, medium traffic",969,0.9199,0.8656
+four terms + speed over the limit,Jam,1785,0.9397,0.9064
+four terms + speed over the limit,Merge,1223,0.9429,0.9283
+four terms + speed over the limit,Roundabout,364,0.9996,0.9861
+four terms + speed over the limit,Intersection,468,0.995,0.9362
+four terms + speed over the limit,Bad weather,1005,0.8878,0.7672
+four terms + jerk,"Highway, light traffic",486,0.9397,0.8602
+four terms + jerk,"Highway, medium traffic",969,0.9313,0.8827
+four terms + jerk,Jam,1785,0.9499,0.8945
+four terms + jerk,Merge,1223,0.9503,0.934
+four terms + jerk,Roundabout,364,0.9999,0.9792
+four terms + jerk,Intersection,468,0.9837,0.8177
+four terms + jerk,Bad weather,1005,0.9024,0.7836
+four terms + both,"Highway, light traffic",486,0.9402,0.869
+four terms + both,"Highway, medium traffic",969,0.9325,0.88
+four terms + both,Jam,1785,0.9503,0.9079
+four terms + both,Merge,1223,0.952,0.9309
+four terms + both,Roundabout,364,0.9999,0.9931
+four terms + both,Intersection,468,0.9957,0.94
+four terms + both,Bad weather,1005,0.9008,0.7691
+seven inputs (transfer model),"Highway, light traffic",486,0.9432,0.8918
+seven inputs (transfer model),"Highway, medium traffic",969,0.9562,0.9207
+seven inputs (transfer model),Jam,1785,0.9777,0.9666
+seven inputs (transfer model),Merge,1223,0.98,0.967
+seven inputs (transfer model),Roundabout,364,1.0,1.0
+seven inputs (transfer model),Intersection,468,0.9997,0.9882
+seven inputs (transfer model),Bad weather,1005,0.9358,0.8827
+seven inputs + jerk,"Highway, light traffic",486,0.954,0.9074
+seven inputs + jerk,"Highway, medium traffic",969,0.9586,0.9193
+seven inputs + jerk,Jam,1785,0.9825,0.9649
+seven inputs + jerk,Merge,1223,0.9821,0.9732
+seven inputs + jerk,Roundabout,364,1.0,1.0
+seven inputs + jerk,Intersection,468,0.9997,0.9882
+seven inputs + jerk,Bad weather,1005,0.9439,0.8789
+seven inputs + speed over the limit,"Highway, light traffic",486,0.9436,0.8877
+seven inputs + speed over the limit,"Highway, medium traffic",969,0.956,0.9128
+seven inputs + speed over the limit,Jam,1785,0.9771,0.967
+seven inputs + speed over the limit,Merge,1223,0.98,0.969
+seven inputs + speed over the limit,Roundabout,364,1.0,1.0
+seven inputs + speed over the limit,Intersection,468,0.9995,0.9934
+seven inputs + speed over the limit,Bad weather,1005,0.9345,0.8821
