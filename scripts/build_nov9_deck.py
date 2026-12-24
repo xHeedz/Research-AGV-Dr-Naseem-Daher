@@ -69,7 +69,7 @@ def s_drivesafe(prs, crest, logo, n):
         tb(s, x + 0.15, y + 0.6, w - 0.3, 1.3, sub, size=12.5, color=WHITE if i in (1, 2) else INK)
         if i < 4:
             arrow(s, x + w + 0.02, y + 0.97, x + w + gap - 0.02, y + 0.97)
-    rows = [["what", "recovered rule (from the 40 UAH trips)", "fit"],
+    rows = [["what", "relation seen in the 40 UAH trips", "fit"],
             ["event thresholds", "braking 0.11 / 0.19 / 0.44 g · accel 0.10 / 0.12 g · turning 0.12 / 0.21 g", ""],
             ["braking score", "S = 100 − 45·n_low − 191·n_med − 823·n_high   (events per km)", "R² 0.98"],
             ["acceleration score", "S = 100 − 42·n_low − 159·n_med", "R² 0.96"],
@@ -78,9 +78,9 @@ def s_drivesafe(prs, crest, logo, n):
             ["overspeeding / following", "share of time > 15% over the limit · share of time headway < 0.5 s", "r −0.91 / −0.97"]]
     table(s, MX, 3.85, SW - 2 * MX, 3.0, rows, col_w=[2.6, SW - 2 * MX - 4.3, 1.7], size=13, left_cols={1})
     say(s, "How DriveSafe scores a driver",
-        "DriveSafe is the phone app the UAH authors built; the dataset's labels and scores come out of it. The paper could "
-        "not be downloaded (the university server refuses the connection), so the rules were recovered from DriveSafe's own "
-        "output files in the 40 trips: they are estimates, with the fit quality on the right. Step 2: an event is logged "
+        "DriveSafe is the phone app the UAH authors built; the dataset's labels and scores come out of it. The "
+        "relations on the slide are what is clear from the scores recorded in the 40 trips: they are estimates, with the fit "
+        "quality on the right. Step 2: an event is logged "
         "when acceleration crosses a threshold; 1 g is 9.81 m/s², so a medium brake is about 1.9 m/s². Step 3: each "
         "sub-score starts at 100 and loses points per event per kilometre; a medium event costs about four low ones, a hard "
         "brake about eighteen. Example: 0.1 medium brakes per km gives 100 − 19 = 81. Overspeeding and car following are not "

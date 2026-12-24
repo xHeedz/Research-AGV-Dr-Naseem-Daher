@@ -44,6 +44,7 @@ data/ppo_*_cars.csv
 data/ppo_*_episodes.csv
 data/signal_study_windows.csv
 data/state_vector_windows.csv
+data/ai_opt_states_examples.csv
 data/human_labels_argoverse_cars.csv
 data/human_ratings_i80.csv
 

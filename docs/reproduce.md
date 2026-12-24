@@ -31,7 +31,7 @@ the recordings are licensed and are not part of the repository. each user reques
 
 ## 4. order of the scripts behind the UAH results
 
-`build_clean_tables.py` -> `drivesafe_compare.py` -> `drivesafe_windows_fixed.py` -> `ai_opt_*.py`, `signal_study.py` -> `extended_index.py`, `acceleration_study.py`, `constants_audit.py`, `ai_opt_robust.py`, `paper_numbers.py`, `report_numbers.py`, `decision_time.py` -> `ppo_ai_opt.py` (`--reuse` tests the stored agents, without it all 72 are trained again, about 30 minutes) -> `agent_comparison.py`, `paper_figures.py`
+`build_clean_tables.py` -> `drivesafe_compare.py` -> `drivesafe_windows_fixed.py` -> `ai_opt_*.py`, `signal_study.py` -> `extended_index.py`, `acceleration_study.py`, `constants_audit.py`, `ai_opt_robust.py`, `paper_numbers.py`, `report_numbers.py`, `decision_time.py` -> `ppo_ai_opt.py` (`--reuse` tests the stored agents, without it all 72 are trained again, about 30 minutes) -> `agent_comparison.py`, `local_cutoffs.py` (where every cut off comes from and how many local drivers place it), `simulation_checks.py` (why simulated roads give up to 99%), `ai_opt_states.py` (the states AI_opt shows beside its unchanged label), `paper_figures.py`
 
 ## 5. what is random and how it is fixed
 

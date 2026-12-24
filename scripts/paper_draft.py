@@ -43,7 +43,7 @@ BODY = [
           "such as NGSIM [3] in the United States and highD [2] and exiD [8] in Germany carry no behavior labels. A "
           "useful index must therefore be learned where labels exist and transfer to roads where they do not."),
     ("p", "The contributions are: (i) a closed-form index whose term shapes are selected from the curves learned by a "
-          "Kolmogorov-Arnold network (KAN) [5]; (ii) a comparison with the recovered DriveSafe formulation and a combined "
+          "Kolmogorov-Arnold network (KAN) [5]; (ii) a comparison with the DriveSafe scores recorded with UAH and a combined "
           "formulation that outperforms both; (iii) a labeling agent trained with proximal policy optimization (PPO) [6] "
           "whose reward parameters are policy inputs, in the spirit of dynamic-weight multi-objective RL [9]; and (iv) a "
           "transfer test from American to German roads."),
@@ -149,8 +149,8 @@ BODY = [
           "knob is lowered, at the price of about two points at the default setting."),
     ("h", "Limitations and Conclusion"),
     ("p", "UAH labels are per trip, so short windows inside an aggressive trip may be calm; the German data carry no "
-          "labels and the rule-breaking proxy is related to, but not identical with, aggressiveness; DriveSafe's rules "
-          "were recovered from its outputs; and the autobahn agent results are simulated. Ongoing work adds weather and "
+          "labels and the rule-breaking proxy is related to, but not identical with, aggressiveness; DriveSafe's scoring "
+          "is described from its recorded scores; and the autobahn agent results are simulated. Ongoing work adds weather and "
           "jerk cues as policy inputs, a learned road or country factor, and validation on further real data sets. The "
           "results indicate that a transparent index with learned term shapes and a reward-conditioned agent can be "
           "trained on one country and transferred to another when the training data cover the target speed range."),

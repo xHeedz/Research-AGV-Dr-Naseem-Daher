@@ -3,7 +3,7 @@ DriveSafe (the UAH app that recorded UAH-DriveSet) against this project's index,
 
     python scripts/drivesafe_compare.py
 
-1. DriveSafe's rules, recovered from its own files (the paper could not be downloaded):
+1. DriveSafe's scoring, as it appears in the events and scores recorded with UAH (fits, so estimates):
    events: EVENTS_INERTIAL type 1 braking / 2 turning / 3 acceleration, level 1 to 3, matched to RAW_ACCELEROMETERS
    (column 4 = longitudinal axis in g, column 3 = lateral) -> thresholds per level;
    sub-scores: SEMANTIC_FINAL scores against events per km (least squares over the 40 trips);

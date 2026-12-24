@@ -2,9 +2,9 @@
 
 requests (Dr. Daher, meeting): look into DriveSafe (the UAH app that recorded UAH-DriveSet), how it computes aggressiveness (formulation, parameters), compare against this index, learn from it and improve on it; equations with context; fewer side branches; revisit the weights and reward (non-convex, multi objective); parameters; generalization US to Germany; lessons learned; honest tests should drop accuracy, and the drop must be explained.
 
-## 1. DriveSafe's rules, recovered from its own files
+## 1. DriveSafe's scoring, as it appears in the UAH files
 
-the ITSC 2016 and IV 2014 papers could not be downloaded (TLS error on the robesafe hosts); the reader tool only displays outputs. the rules below are recovered from the 40 trips (`scripts/drivesafe_compare.py`, `data/drivesafe_rules.json`), so they are estimates.
+the relations below are what is clear from the events and scores recorded for the 40 trips (`scripts/drivesafe_compare.py`, `data/drivesafe_rules.json`). they are fits, so the numbers are estimates.
 
 events (EVENTS_INERTIAL type / level, matched to RAW_ACCELEROMETERS, filtered axis peak within 1 s):
 
@@ -104,7 +104,7 @@ fair comparisons: last minute against last minute, DriveSafe 0.942 against 0.888
 
 ## status
 
-- [x] DriveSafe rules recovered, head to head, memory test
+- [x] DriveSafe scoring described from the recorded scores, head to head, memory test
 - [x] thresholded terms inside the formula (o15 helps real drivers, h05 adds nothing)
 - [x] weights: multi objective, non convex; sensitivity to parameters
 - [x] reward dissected
