@@ -23,7 +23,7 @@ the recordings are licensed and are not part of the repository. each user reques
 ```
 .venv/bin/python scripts/build_clean_tables.py        # recordings -> data/clean/
 .venv/bin/python scripts/planted_drivers.py           # simulated drivers, seeds 0 to 9 (then --first-seed 10 --out sumo_planted_fresh)
-.venv/bin/python -m pytest -q                         # 100 tests, those that need a recording are skipped without it
+.venv/bin/python -m pytest -q                         # all tests, those that need a recording are skipped without it
 .venv/bin/python scripts/reproduce.py --sim           # every headline table and four simulations against the stored results
 ```
 
@@ -46,3 +46,5 @@ the recordings are licensed and are not part of the repository. each user reques
 tables with one row per car, window or episode of a licensed recording are not published, because the licences do not allow it. the scripts write them again from the recordings. `reproduce.py` reports such an output as `missing` in a fresh copy of the repository: there is no stored file to compare with. every summary table is stored.
 
 raw simulation logs are also left out because of their size. they come back identically from their seeds.
+
+`scripts/check_unpublished_data.py` looks for these tables by name in the tracked files and in the history, and GitHub runs it on every push and pull request and once a day over all branches (`.github/workflows/checks.yml`). it reports, it cannot refuse a push: run it before pushing from an older copy. a table saved under a new name is not recognised, so a new table of this kind needs a line in `.gitignore`.
