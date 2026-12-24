@@ -4,8 +4,9 @@ Fails when git holds a table that must not be published (docs/reproduce.md secti
     python scripts/check_unpublished_data.py            # tracked files and the history of HEAD
     python scripts/check_unpublished_data.py --all      # tracked files and the history of every branch and tag
 
-Rules: every table and folder under data/ in .gitignore (the .zip lines there are trained agents, not tables), plus the seven window tables removed from the history in December 2026, which
-stay blocked even if a line of .gitignore is lost. A file name is recognised in any folder, compressed or not.
+Rules: every table and folder under data/ in .gitignore (the .zip lines there are trained agents, not tables), plus
+the tables removed from the history in December 2026, which stay blocked even if a line of .gitignore is lost.
+A file name is recognised in any folder, compressed or not.
 A table saved under a new name is not recognised: the check reads names, not contents.
 Only the standard library is used. Exit code 0: clean, 1: a blocked table was found, 2: the check could not run.
 """
@@ -18,7 +19,7 @@ from fnmatch import fnmatchcase
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 REMOVED = ["data/uah_windows.csv", "data/smoothing_windows.csv", "data/drivesafe_windows.csv",
            "data/drivesafe_windows_fixed.csv", "data/drivesafe_windows_memory.csv", "data/drivedna_windows.csv.gz",
-           "data/unlabelled_windows.csv.gz"]
+           "data/unlabelled_windows.csv.gz", "data/drivesafe_trips.csv", "data/labeling_rl_episodes_*.csv.gz"]
 PACKED = (".gz", ".zip", ".bz2", ".xz")
 
 
