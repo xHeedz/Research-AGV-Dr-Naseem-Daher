@@ -12,6 +12,8 @@ sideways acceleration. The agent has no classifier of its own. scripts/ppo_belie
 State     AI_opt(n), its change since the last look, seconds watched, the ten inputs of AI_opt(n), danger of the last
           10 s, road type
 Actions, reward, training drivers and test as in scripts/ppo_belief.py. When the deadline H is reached AI_opt(n) decides.
+Final     deadline 60 s, cost 0.0005, and no label before 5 s: an earlier label is held back and AI_opt(5) gives it (final_rule)
+Test      every driver held out in turn, an episode starts every 10 s of each trip (2,031 starts)
 Outputs data/ppo_ai_opt.csv, data/ppo_ai_opt_episodes.csv
 """
 import argparse
@@ -26,11 +28,12 @@ import pandas as pd
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ppo_belief as pb  # noqa: E402
-from decision_time import AI_OPT, JERK  # noqa: E402
+from decision_time import AI_OPT, EVERY, JERK  # noqa: E402
 from paths import DATA_DIR  # noqa: E402
 
 COLS = AI_OPT + JERK
 SETTINGS = [(30, 0.002), (30, 0.0005), (60, 0.0005), (180, 0.00025)]
+FINAL, LEAST = (60, 0.0005), 5                      # the final agent answers after 5 to 60 s
 
 
 def seen(s, a, n):
@@ -81,28 +84,46 @@ def run(job):
             m.policy.action_net.bias[:len(pb.WAITS)] += 2.0
         m.learn(total_timesteps=steps)
         m.save(path)
-    test = Env(te, {driver: AIOpt(tr)}, H, cost)
-    rows = []
-    for i, s in enumerate(te):
-        for a in range(0, s["T"] - 30 + 1, 60):
-            obs, _ = test.reset(options={"i": i, "a": a})
-            done = False
-            while not done:
-                obs, _, done, _, info = test.step(int(m.predict(obs, deterministic=True)[0]))
-            rows.append({"H": H, "cost": cost, "seed": seed, "trip": s["trip"], "driver": driver, "start": a, "y": s["y"],
-                         "label": info["label"], "seconds": info["seconds"], "ai_opt": test.b})
+    belief = {driver: AIOpt(tr)}
+    starts = [(i, a) for i, s in enumerate(te) for a in range(0, s["T"] - 30 + 1, EVERY)]
+    envs = [Env(te, belief, H, cost) for _ in starts]
+    obs = [e.reset(options={"i": i, "a": a})[0] for e, (i, a) in zip(envs, starts)]
+    rows, live = [None] * len(starts), list(range(len(starts)))
+    while live:                                                    # all episodes side by side, one forward pass per look
+        act, still = m.predict(np.array([obs[k] for k in live]), deterministic=True)[0], []
+        for k, x in zip(live, act):
+            obs[k], _, done, _, info = envs[k].step(int(x))
+            if done:
+                s = te[starts[k][0]]
+                rows[k] = {"H": H, "cost": cost, "seed": seed, "trip": s["trip"], "driver": driver, "start": starts[k][1],
+                           "y": s["y"], "label": info["label"], "seconds": info["seconds"], "ai_opt": envs[k].b,
+                           "ai_opt_5": belief[driver](seen(s, starts[k][1], LEAST), LEAST)}
+            else:
+                still.append(k)
+        live = still
     print(driver, H, cost, seed, "done", flush=True)
     return rows
 
 
+def final_rule(e):
+    """episodes of the final agent: labels that came before 5 s are given by AI_opt(5) at second 5"""
+    e = e[(e["H"] == FINAL[0]) & np.isclose(e["cost"], FINAL[1])].copy()
+    early = e["seconds"] < LEAST
+    e["label"] = np.where(early, e["ai_opt_5"] > 0, e["label"]).astype(bool)
+    e["ai_opt"] = np.where(early, e["ai_opt_5"], e["ai_opt"])
+    e["seconds"] = np.maximum(e["seconds"], LEAST)
+    return e
+
+
 def intervals(e):
     """whole trips resampled 2,000 times, all seeds of a trip together"""
-    y, p = e["y"].to_numpy(bool), e["label"].to_numpy(bool)
+    y, g = e["y"].to_numpy(bool), (e["y"] == e["label"]).groupby(e["trip"])
+    right, size = g.sum(), g.size()
     names, rng = [np.unique(e["trip"][y]), np.unique(e["trip"][~y])], np.random.default_rng(0)
     B = []
     for _ in range(2000):
-        w = pd.Series(np.concatenate([rng.choice(c, len(c)) for c in names])).value_counts().reindex(e["trip"]).fillna(0).to_numpy()
-        B.append(0.5 * (np.average(p[y], weights=w[y]) + np.average(~p[~y], weights=w[~y])))
+        a, n = [rng.choice(c, len(c)) for c in names]
+        B.append(0.5 * (right[a].sum() / size[a].sum() + right[n].sum() / size[n].sum()))
     return np.percentile(B, [2.5, 97.5])
 
 
@@ -112,10 +133,10 @@ def main(steps, workers, seeds, reuse=False):
         e = pd.DataFrame([r for x in pool.imap(run, jobs) for r in x])
     e.to_csv(os.path.join(DATA_DIR, "ppo_ai_opt_episodes.csv"), index=False)
     out = []
-    for (H, c), g in e.groupby(["H", "cost"]):
+    for H, c, least, g in [(H, c, 1, g) for (H, c), g in e.groupby(["H", "cost"])] + [(*FINAL, LEAST, final_rule(e))]:
         per = np.array([pb.bal(x) for _, x in g.groupby("seed")])
         lo, hi = intervals(g)
-        out.append({"deadline": H, "cost": c, "balanced_accuracy": per.mean(), "sd": per.std(ddof=1) if len(per) > 1 else np.nan,
+        out.append({"deadline": H, "cost": c, "at_least": least, "balanced_accuracy": per.mean(), "sd": per.std(ddof=1) if len(per) > 1 else np.nan,
                     "low": lo, "high": hi, "seconds": g["seconds"].mean(), "median_seconds": g["seconds"].median(),
                     "aggressive_caught": g["label"][g["y"]].mean(), "normal_correct": (~g["label"][~g["y"]]).mean(),
                     "same_as_ai_opt": (g["label"] == (g["ai_opt"] > 0)).mean()})

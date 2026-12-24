@@ -46,6 +46,7 @@ other_vehicles.py,other_vehicles_summary.csv,identical,0.0
 other_vehicles.py --fused,other_vehicles_fused.csv,identical,0.0
 ppo_belief_summary.py,ppo_belief_summary.csv,identical,0.0
 agent_comparison.py,agent_comparison.csv,identical,0.0
+agent_comparison.py,ppo_november_episodes.csv,identical,0.0
 planted_drivers.py,roundabout_medium_s3.per_second.csv.gz,identical,
 planted_drivers.py,merge_medium_s8.per_second.csv.gz,identical,
 planted_drivers.py,urban_medium_s16.per_second.csv.gz,identical,

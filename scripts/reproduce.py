@@ -45,7 +45,7 @@ STAGES = [
     [("transfer_real_roads.py", ["transfer_real_roads.csv"]), ("human_ratings_i80.py", ["human_ratings_i80.csv", "human_ratings_i80_agreement.csv"]),
      ("other_vehicles.py", ["other_vehicles.csv", "other_vehicles_summary.csv"])],
     [("other_vehicles.py --fused", ["other_vehicles_fused.csv"]), ("ppo_belief_summary.py", ["ppo_belief_summary.csv"]),
-     ("agent_comparison.py", ["agent_comparison.csv"])],
+     ("agent_comparison.py", ["agent_comparison.csv", "ppo_november_episodes.csv"])],
 ]
 SIM = [("roundabout", 3, "sumo_planted"), ("merge", 8, "sumo_planted"), ("urban", 16, "sumo_planted_fresh"),
        ("indiajn", 15, "sumo_planted_fresh")]

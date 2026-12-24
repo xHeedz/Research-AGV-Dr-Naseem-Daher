@@ -251,7 +251,8 @@ def ablation():
 
 def decision():
     d = read("decision_time")
-    a = read("ppo_ai_opt") if os.path.exists(os.path.join(DATA_DIR, "ppo_ai_opt.csv")) else None
+    a = read("ppo_ai_opt")
+    a = a[(a["at_least"] == 5) | (a["deadline"] != 60)]               # the final agent stands for the deadline of 60 s
     for size, out, k in (((3.4, 2.5), os.path.join(OUT, "decision time.pdf"), 1.0),
                          ((6.3, 3.3), os.path.join(REPO_ROOT, "scripts", "vipp301_docs", "tex", "fig", "decision_time.png"), 1.3)):
         with plt.rc_context({"font.size": 8.5 * k, "legend.fontsize": 7.8 * k}):
@@ -261,8 +262,7 @@ def decision():
                 ax.plot(q["seconds"], 100 * q["balanced_accuracy"], color=c, ls=ls, marker="o", ms=2.6 * k, lw=1.4 * k, label=lab)
                 if c == RED:
                     ax.fill_between(q["seconds"], 100 * q["low"], 100 * q["high"], color=RED, alpha=0.10, lw=0)
-            if a is not None:
-                ax.plot(a["seconds"], 100 * a["balanced_accuracy"], "D", color=INK, ms=4.6 * k, ls="none", label="PPO agent, mean watching time")
+            ax.plot(a["seconds"], 100 * a["balanced_accuracy"], "D", color=INK, ms=4.6 * k, ls="none", label="PPO agent, mean watching time")
             ax.set_xscale("log")
             ax.set_xticks([3, 5, 10, 20, 30, 60, 120, 180])
             ax.set_xticklabels(["3", "5", "10", "20", "30", "60", "120", "180"])
@@ -378,12 +378,12 @@ def chain():
     plt.close(fig)
 
 
-def stopping(H=60, cost=0.0005, seed=0):
+def stopping(H=60, seed=0):
     """AI_opt(n) of three unseen drivers second by second, and the moment at which the agent gives its label"""
     import ppo_ai_opt as pa
     trips = pa.pb.load(extra=True)
-    e = read("ppo_ai_opt_episodes")
-    e = e[(e["H"] == H) & np.isclose(e["cost"], cost) & (e["seed"] == seed)].reset_index(drop=True)
+    e = pa.final_rule(read("ppo_ai_opt_episodes"))
+    e = e[e["seed"] == seed].reset_index(drop=True)
     e["right"] = e["y"] == e["label"]
     q = e[e["right"]]
     pick, used = [], []                                            # the first correct case of each kind, three different drivers
