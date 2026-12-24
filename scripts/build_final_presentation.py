@@ -163,7 +163,7 @@ def vs_sota(prs):
         ax.legend(frameon=False, fontsize=11, loc="upper left")
     picture(s, bars, "sota.png", 0.4, 1.4, 7.4, (7.4, 4.3))
     heading(s, 8.2, 1.6, "What is compared", w=4.8)
-    bullets(s, 8.2, 2.1, 4.8, [[("DriveSafe: ", {"bold": True}), ("the app that recorded and scored the UAH trips (rules recovered, R² 0.96 to 0.998)", {})],
+    bullets(s, 8.2, 2.1, 4.8, [[("DriveSafe: ", {"bold": True}), ("the app that recorded and scored the UAH trips (fit to its recorded scores: R² 0.96 to 0.998)", {})],
                                [("Same windows, ", {"bold": True}), ("same held-out drivers", {})],
                                [("Threshold ", {"bold": True}), ("picked on training drivers only", {})],
                                [("Whole trip so far: ", {"bold": True}), ("DriveSafe reaches 95.7% with its longer memory", {})]], size=15, gap=0.85)

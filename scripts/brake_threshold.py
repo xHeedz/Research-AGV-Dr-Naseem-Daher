@@ -3,7 +3,7 @@ Is DriveSafe's 0.19 g harsh braking threshold right for our data? (Dr. Daher, 25
 
     python scripts/brake_threshold.py
 
-0.19 g is DriveSafe's "medium" braking level, recovered from the UAH files (scripts/drivesafe_compare.py): low
+0.19 g is DriveSafe's "medium" braking level, as seen in the events recorded with UAH (scripts/drivesafe_compare.py): low
 0.11 g, medium 0.19 g, high 0.44 g, measured on the phone accelerometer (filtered, 10 Hz).
 Our pipeline measures acceleration differently: from GPS speed, once per second, 3 s mean (datasets/uah.py), which
 smooths short peaks. This script sweeps the threshold on both signals:

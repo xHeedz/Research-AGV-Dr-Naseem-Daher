@@ -1,0 +1,13 @@
+check,value
+simulated: cars in the fit,15964.0
+simulated: test cars,15835.0
+simulated: test cars equal to a car of the fit,0.0
+"short headway alone, simulated: cut off",0.142857
+"short headway alone, simulated: balanced accuracy",0.971375
+"short headway alone, simulated: aggressive caught",0.954719
+"short headway alone, simulated: others cleared",0.988031
+"short headway, simulated: median aggressive",0.693786
+"short headway, simulated: median others",0.0
+"short headway alone, real: balanced accuracy",0.770269
+"short headway, real: median aggressive",0.772727
+"short headway, real: median normal",0.245283

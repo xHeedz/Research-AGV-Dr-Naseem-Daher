@@ -242,7 +242,7 @@ def s_formulations(prs, n):
             r"R_{normal} = 1 - R_{aggr} - R_{drowsy}"]
     for i, t in enumerate(rows):
         eq(s, t, 0, 1.85 + i * 0.43, size=15, left=0.7)
-    text(s, 0.7, 6.6, 6.3, 0.4, "n = events per km (L/M/H = low/medium/high); recovered from the UAH files", size=12,
+    text(s, 0.7, 6.6, 6.3, 0.4, "n = events per km (L/M/H = low/medium/high); as seen in the UAH files", size=12,
          color=GREY)
     box(s, 7.25, 1.4, 0.02, 5.4, fill="CCCCCC")
     heading(s, 7.55, 1.35, "Mine: one index, shapes from the KAN", w=5.4)
