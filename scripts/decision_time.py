@@ -3,7 +3,8 @@ How long does it take to call a driver aggressive?  (Dr. Daher, 23 Dec 2026)
 
     python scripts/decision_time.py
 
-UAH, every driver held out in turn, the 346 starting points of scripts/ppo_belief.py. After n watched seconds:
+UAH, every driver held out in turn, watching starts every 10 s of each trip (2,031 starts). One start per minute gives 346, and
+the result then depends on which second of the minute is taken (84.6 to 88.1% after 30 s). After n watched seconds:
     index      the four terms with the fixed weights, cut off "equal errors" on the training drivers
     AI_opt(n)  the inputs of AI_opt over the watched seconds only (four terms, time 15% over the limit, headway under
                0.5 s, brakes over 0.19 g and accelerations over 0.12 g per minute), one logistic regression per n.
@@ -12,6 +13,7 @@ UAH, every driver held out in turn, the 346 starting points of scripts/ppo_belie
 Acts: an act is one of the four behaviours of model/driver_state.py kept up for HOLD seconds in a row (3 s: length after
 which OLG Hamm, 1 RBs 78/13, no longer calls a short distance momentary; 3.5 s: gaze limit of EU 2023/2590). Reported:
 share of starting points with at least one act within n seconds, aggressive and normal trips.
+against_60: difference from the same model after 60 s, on the same resampled trips.
 Intervals: whole trips resampled 2,000 times. Outputs data/decision_time.csv, data/decision_time_acts.csv
 """
 import os
@@ -35,6 +37,7 @@ SECONDS = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180]
 AI_OPT = [0, 1, 2, 3, 4, 5, 11, 12]                 # columns of load(): four terms, over 15%, under 0.5 s, brakes, starts
 JERK = [6, 7]
 HOLD = 3
+EVERY = 10                                           # a start every 10 s
 
 
 def means(s, a, n):
@@ -54,10 +57,10 @@ def table(trips, n, step):
 
 
 def accuracy(trips):
-    out, draws = [], None
+    out, draws, boot = [], None, {}
     for n in SECONDS:
-        X, y, trip, drv = table(trips, n, 60)
-        F, yf, _, df = table(trips, n, 10)
+        X, y, trip, drv = table(trips, n, EVERY)
+        F, yf, df = X, y, drv
         if draws is None:
             names, rng = [np.unique(trip[y]), np.unique(trip[~y])], np.random.default_rng(0)
             draws = [pd.Series(np.concatenate([rng.choice(c, len(c)) for c in names])).value_counts() for _ in range(2000)]
@@ -75,7 +78,13 @@ def accuracy(trips):
             B = 0.5 * ((W[:, y] * p[y]).sum(1) / W[:, y].sum(1) + (W[:, ~y] * ~p[~y]).sum(1) / W[:, ~y].sum(1))
             out.append({"seconds": n, "model": name, "balanced_accuracy": bal(p, y), "low": np.percentile(B, 2.5),
                         "high": np.percentile(B, 97.5), "auc": auc(s, y)})
-    return pd.DataFrame(out)
+            boot[n, name] = B
+    out = pd.DataFrame(out)
+    at60 = out[out["seconds"] == 60].set_index("model")["balanced_accuracy"]
+    out["against_60"] = out["balanced_accuracy"] - out["model"].map(at60)
+    d = [boot[n, m] - boot[60, m] for n, m in zip(out["seconds"], out["model"])]
+    out["against_60_low"], out["against_60_high"] = np.percentile(d, 2.5, axis=1), np.percentile(d, 97.5, axis=1)
+    return out
 
 
 def acts(trips):
@@ -86,7 +95,7 @@ def acts(trips):
         for t in range(len(A)):
             run[t] = np.where(A[t], (run[t - 1] if t else 0) + 1, 0)
         start = run == HOLD
-        for a in range(0, s["T"] - 30 + 1, 60):
+        for a in range(0, s["T"] - 30 + 1, EVERY):
             r = {"trip": s["trip"], "y": s["y"], "left": s["T"] - a}
             for n in SECONDS:
                 # an act counts when its HOLD seconds lie inside the watched seconds
@@ -103,7 +112,7 @@ def main():
     a.to_csv(os.path.join(DATA_DIR, "decision_time.csv"), index=False)
     print((a.pivot(index="seconds", columns="model", values="balanced_accuracy") * 100).round(1).to_string())
     print((a.pivot(index="seconds", columns="model", values="auc")).round(3).to_string())
-    print(a[a["model"] == "AI_opt(n)"].round(3).to_string(index=False))
+    print(a[a["model"] == "AI_opt(n) + jerk"].round(3).to_string(index=False))
     b = acts(trips)
     b.to_csv(os.path.join(DATA_DIR, "decision_time_acts.csv"), index=False)
     print(b.round(3).to_string(index=False))

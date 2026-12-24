@@ -23,7 +23,7 @@ the recordings are licensed and are not part of the repository. each user reques
 ```
 .venv/bin/python scripts/build_clean_tables.py        # recordings -> data/clean/
 .venv/bin/python scripts/planted_drivers.py           # simulated drivers, seeds 0 to 9 (then --first-seed 10 --out sumo_planted_fresh)
-.venv/bin/python -m pytest -q                         # 99 tests, those that need a recording are skipped without it
+.venv/bin/python -m pytest -q                         # 100 tests, those that need a recording are skipped without it
 .venv/bin/python scripts/reproduce.py --sim           # every headline table and four simulations against the stored results
 ```
 
@@ -38,6 +38,7 @@ the recordings are licensed and are not part of the repository. each user reques
 - simulations: seed in the SUMO command line, one per run
 - trip resampling for the intervals: `default_rng(0)`
 - agents: seed of PPO, one CPU thread per training. `ppo_after.py` trained again from zero gives the same label at the same second for all 346 UAH pieces
+- starting points: `decision_time.py`, `ppo_ai_opt.py` and `agent_comparison.py` start every 10 s of each trip (2,031 starts). one start per minute gives 346, and the result after 30 s then moves between 84.6 and 88.1% with the second at which the minute begins
 - logistic regressions: convex, no random start
 
 ## 6. what is not in the repository

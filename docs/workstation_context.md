@@ -17,7 +17,7 @@ paste this whole file as the first message, or save it as `CLAUDE.local.md` in t
 
 - Hadi Al Shmaissani, third year Electrical and Computer Engineering, American University of Beirut. supervisor: always "Dr. Daher" (Dr. Naseem Daher), never "Daher" alone.
 - VIPP 301A (fall 2026). project: a closed form Aggressiveness Index (AI) that scores surrounding drivers from speed, acceleration, gap to the car ahead and lane offset. Hadi's part only computes the index; it never changes what the ego car does.
-- repo: github.com/xHeedz/VIPP-201-SPRING-2025-2026-Dr-Naseem-Daher, branch main.
+- repo: github.com/xHeedz/Research-AGV-Dr-Naseem-Daher, branch main.
 
 ## how to work with Hadi
 

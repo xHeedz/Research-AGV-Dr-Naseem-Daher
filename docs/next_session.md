@@ -4,7 +4,7 @@ read `CLAUDE.md` first (working style, writing style, repo map, history), then t
 
 ## state at the end of 4 oct 2026
 
-- repo `main` on GitHub (`github.com/xHeedz/VIPP-201-SPRING-2025-2026-Dr-Naseem-Daher`), 68 tests pass (`python -m pytest -q`).
+- repo `main` on GitHub (`github.com/xHeedz/Research-AGV-Dr-Naseem-Daher`), 68 tests pass (`python -m pytest -q`).
 - reference index: `model/aggressiveness_model.py`, gap in metres, cut offs 29 / 42 (fitted). time headway variant: `headway_features`.
 - October deck: `../28:9:2026/Presentation/VIPP 301A Session Results October 2026.pptx` (18 slides), rebuilt by `python scripts/build_october_deck.py` (reads `data/`, so rerun after any new result).
 - full deck to present: `../28:9:2026/Presentation/VIPP 301A Project Recap and October 2026 Update.pptx` (45 slides: project recap 1 to 25, September session 26 to 29, October update 30 to 43, glossary, thank you), rebuilt by `python scripts/merge_recap_deck.py` after the October deck. the recap's own 9 charts do not render in Keynote (also in the original recap file); check them in PowerPoint.

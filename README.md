@@ -1,11 +1,29 @@
-# driver aggressiveness index
+# Research AGV, Dr. Naseem Daher: driver aggressiveness index
 
-VIPP 201A undergraduate research project, American University of Beirut, 2025 to 2026.
+VIPP 201A (spring 2026) and VIPP 301A (fall 2026) undergraduate research project, American University of Beirut.
 Supervisor: Dr. Naseem Daher. Author: Hadi Al Shmaissani.
+
+## fall 2026: final index and agent
+
+```
+AI = 100 * (0.35 * speed^2 + 0.15 * |accel| + 0.40 * closeness^2 + 0.10 * lane offset)
+```
+
+Each term lies between 0 and 1, and a signal that was not seen is left out. Code: `model/final_index.py`. Full account: `docs/reports/final_report_fall2026.pdf`. How to repeat every number: `docs/reproduce.md`.
+
+Balanced accuracy on real drivers of UAH-DriveSet that the model has never seen:
+
+| model | watched | balanced accuracy | script |
+|---|---|---|---|
+| plain formula, no agent | 60 s | 81.9% | `scripts/ai_opt_robust.py` |
+| AI_opt (formula, 5 min memory, 4 cues), no agent | 60 s and memory | 89.9% | `scripts/ai_opt_robust.py` |
+| final PPO agent reading AI_opt, answers after 5 to 60 s | 23 s on average | 88.1% | `scripts/ppo_ai_opt.py` |
+
+The recordings are licensed and not included. The sections below describe the spring version.
 
 A closed-form Aggressiveness Index (AI) scores a driver from four kinematic signals: speed, acceleration, proximity to the lead vehicle, and lateral waviness. The index is used to label NPC traffic in SUMO highway and intersection scenarios and as a reward signal for reinforcement learning agents trained in highway-env and SUMO.
 
-## the index
+## spring 2026: the first index
 
 Each signal is normalized to [0, 1]:
 

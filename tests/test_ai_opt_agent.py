@@ -45,3 +45,11 @@ def test_signed_acceleration_only_knows_the_first_and_the_last_speed():
     v = np.r_[25.0, 25 + np.random.default_rng(0).normal(0, 3, 59), 25.0]       # wild, but back to the same speed
     a = np.diff(v)
     assert a.mean() == pytest.approx(0, abs=1e-12) and np.abs(a).mean() > 2
+
+
+def test_the_final_agent_answers_after_5_to_60_seconds():
+    e = pa.pd.DataFrame({"H": 60, "cost": 0.0005, "label": [True, True, False], "seconds": [1, 5, 60], "ai_opt": [1.0, 2.0, -1.0],
+                         "ai_opt_5": [-0.3, 2.0, 0.7]})
+    f = pa.final_rule(e)
+    assert f["seconds"].tolist() == [5, 5, 60]
+    assert f["label"].tolist() == [False, True, False]             # only the label given after 1 s is replaced by AI_opt(5)
