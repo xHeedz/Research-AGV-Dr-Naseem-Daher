@@ -102,7 +102,7 @@ def countries():
     c = pd.read_csv(os.path.join(DATA_DIR, "nov9_countries.csv"))
     c = c[~c["dataset"].str.startswith("SUMO")].iloc[::-1]
     fig, ax = plt.subplots(figsize=(11.5, 4.8))
-    colors = [MAROON if "Spain" in d else BLUE if "USA" in d else GOLD if "Germany" in d else "#6A9E77" for d in c["dataset"]]
+    colors = [MAROON if "UAH" in d else BLUE if "USA" in d else GOLD if "Germany" in d else "#6A9E77" for d in c["dataset"]]
     b = ax.barh(c["dataset"], 100 * c["share_aggressive"], color=colors)
     for r, (sh, sp) in zip(b, zip(c["share_aggressive"], c["median_speed_kmh"])):
         ax.text(r.get_width() + 0.8, r.get_y() + r.get_height() / 2, f"{100 * sh:.0f}%   (median {sp:.0f} km/h)",

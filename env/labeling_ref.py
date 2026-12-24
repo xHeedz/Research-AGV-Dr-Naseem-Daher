@@ -136,6 +136,7 @@ class LabelingRefEnv(gym.Env):
         self.features = list(features)
         self.horizon, self.wait_cost, self.wait_growth = int(horizon), float(wait_cost), float(wait_growth)
         self.cost, self.wait5, self.balance, self.risk = cost, bool(wait5), balance, bool(risk)
+        self.kappa, self.mu = 5.0, 2.0                    # danger factor in the wait cost, in the miss penalty
         self.waits = (1, 5) if self.wait5 else (1,)
         self.by_class = {c: [i for i, s in enumerate(self.sequences) if s["label"] == c] for c in self.classes}
         self.action_space = spaces.Discrete(len(self.waits) + len(self.classes))
@@ -183,7 +184,7 @@ class LabelingRefEnv(gym.Env):
                 info["predicted"] = None
                 return self._obs(), -1.0, True, False, info
             steps = min(k, self.max_n - self.n)
-            r = -sum((self.wait_cost + self.wait_growth * (self.n + j)) * (1.0 + 5.0 * self._danger(self.n + j))
+            r = -sum((self.wait_cost + self.wait_growth * (self.n + j)) * (1.0 + self.kappa * self._danger(self.n + j))
                      for j in range(steps))
             self.n += steps
             return self._obs(), r, False, False, info
@@ -192,7 +193,7 @@ class LabelingRefEnv(gym.Env):
         r = 1.0 if pred == s["label"] else -self.wrong_cost(s["label"], pred)
         if self.risk and s["label"] == "aggressive" and pred != "aggressive" and "ext" in s:
             seen_danger = float(np.max(s["ext"][self.t0:self.t0 + self.n, 3]))
-            r = -(1.0 + 2.0 * seen_danger)                # missing a dangerous driver costs up to 3
+            r = -(1.0 + self.mu * seen_danger)                # missing a dangerous driver costs up to 3
         return self._obs(), r, True, False, info
 
 

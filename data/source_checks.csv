@@ -1,0 +1,31 @@
+check,item,value
+UAH,"median lane width, m",3.038
+UAH,"offset at which a car of 1.8 m touches the marking, m",0.6189999999999999
+UAH,"largest speed, km/h",148.53333333333333
+UAH,"99.0% percentile of |acceleration|, m/s2",1.062581215386368
+UAH,"99.9% percentile of |acceleration|, m/s2",3.833528211957166
+"following headway, s",highD 10%,0.678008503440091
+"following headway, s",simulated aggressive,0.6925118956087047
+free speed / limit,highD 90%,1.1044156398441607
+free speed / limit,simulated aggressive,1.13449846459517
+"following headway, s",highD 50%,1.3244437159381346
+"following headway, s",simulated normal,1.321336011595509
+free speed / limit,highD 50%,0.9722232762264547
+free speed / limit,simulated normal,0.9625401567828569
+"following headway, s",highD 90%,2.3639521477230043
+"following headway, s",simulated conservative,2.031685009894556
+free speed / limit,highD 10%,0.8397843459766396
+free speed / limit,simulated conservative,0.8792056009400887
+"AUC of the index, later rule break on highD","headway 0.9 s, over 20%, share 0.5",0.9027101764538125
+"AUC of the acceleration term alone, highD",magnitude,0.6123346235872184
+"AUC of the acceleration term alone, highD",squared,0.6219500439572555
+"AUC of the acceleration term alone, highD",square root,0.6037277763230179
+"AUC of the acceleration term alone, highD",speeding up only,0.5185890221729041
+"AUC of the acceleration term alone, highD",braking only,0.5669118727951432
+"AUC of the index, later rule break on highD","headway 0.7 s, over 20%, share 0.5",0.9134008137956113
+"AUC of the index, later rule break on highD","headway 1.0 s, over 20%, share 0.5",0.8933728345979379
+"AUC of the index, later rule break on highD","headway 1.2 s, over 20%, share 0.5",0.8728487911108334
+"AUC of the index, later rule break on highD","headway 0.9 s, over 10%, share 0.5",0.8972327362854557
+"AUC of the index, later rule break on highD","headway 0.9 s, over 30%, share 0.5",0.9005281492434856
+"AUC of the index, later rule break on highD","headway 0.9 s, over 20%, share 0.3",0.8917291619777556
+"AUC of the index, later rule break on highD","headway 0.9 s, over 20%, share 0.7",0.910922062416921

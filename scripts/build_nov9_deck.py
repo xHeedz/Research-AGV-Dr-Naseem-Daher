@@ -169,7 +169,7 @@ def s_drops(prs, crest, logo, n):
         "trip; one minute is harder; the first two minutes are hardest because the score has seen nothing yet. Row 3: the "
         "agent that looked good on the simulated autobahn collapses on real urban German data because almost nobody breaks "
         "the rule there, so 'always say no' is the best it can learn; the plain formula holds (0.80 to 0.96). Row 5: the "
-        "same cut-off flags 27% of normal Spanish highway minutes and 2% of normal SUMO minutes. Last row: DriveSafe's 0.992 "
+        "same cut-off flags 27% of normal UAH highway minutes and 2% of normal SUMO minutes. Last row: DriveSafe's 0.992 "
         "cannot be checked the same way, because it was built on the very drives it is scored on.")
     return s
 
@@ -292,8 +292,8 @@ def s_countries(prs, crest, logo, n):
         tb(s, 9.05, y + 0.32, 3.8, 0.7, sub, size=11, color=MUTED)
     c = {r["dataset"]: r for r in __import__("pandas").read_csv(os.path.join(DATA_DIR, "nov9_countries.csv")).to_dict("records")}
     say(s, "US to Germany to Lebanon",
-        "Chart: the same formula and the same cut-off on every data set we have. Normal Spanish highway drivers are flagged "
-        f"{100 * c['UAH Spain, normal']['share_aggressive']:.0f}% of the time, German autobahn traffic "
+        "Chart: the same formula and the same cut-off on every data set we have. Normal UAH highway drivers are flagged "
+        f"{100 * c['UAH, normal']['share_aggressive']:.0f}% of the time, German autobahn traffic "
         f"{100 * c['highD (Germany, autobahn)']['share_aggressive']:.0f}%, US jams "
         f"{100 * c['NGSIM US-101 (USA, jam)']['share_aggressive']:.0f}%, German roundabouts 1%, dense Athens traffic "
         f"{100 * c['pNEUMA (Athens, dense urban)']['share_aggressive']:.0f}%. The share follows the median speed of the road, "

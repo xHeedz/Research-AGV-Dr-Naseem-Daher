@@ -5,7 +5,7 @@ Ablation: no context / 3 environments / retrieved context (model/rag.py).
 
 UAH, leave one driver out: reference = normal windows of the other five drivers; context per window =
 road type (trip), speed limit (UAH OSM file, median over the window), manoeuvre (lane change in
-EVENTS_LIST_LANE_CHANGES within the window), region spain. AUC normal vs aggressive per held out
+EVENTS_LIST_LANE_CHANGES within the window), region uah. AUC normal vs aggressive per held out
 driver and pooled.
 SUMO planted drivers, split by seed: reference = normal windows of seeds 0 to 4, test on 5 to 9 and the
 other way round; context = road type (scenario), traffic state (density level), weather, speed limit,

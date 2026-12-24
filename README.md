@@ -50,13 +50,13 @@ All scripts resolve paths through `paths.py`, so they can be launched from any w
 
 ## setup
 
-Python 3.11.
+Python 3.9.6 (the version behind every stored result). How to repeat the results: `docs/reproduce.md`.
 
 ```
 pip install -r requirements.txt
 ```
 
-The SUMO scripts need SUMO installed (tested with 1.26) and the `SUMO_HOME` environment variable pointing to the installation folder, since TraCI is loaded from `$SUMO_HOME/tools`.
+The fall scripts use SUMO 1.27.1 from `requirements.txt` and find it by themselves. The spring scripts need SUMO installed (tested with 1.26) and the `SUMO_HOME` environment variable pointing to the installation folder, since TraCI is loaded from `$SUMO_HOME/tools`.
 
 ## one command for everything
 

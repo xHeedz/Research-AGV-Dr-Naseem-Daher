@@ -1,0 +1,12 @@
+test,balanced_accuracy,auc,auc_real
+"simulated American roads, unseen seeds",0.9725037605403608,0.9936334975757372,
+"real UAH drivers, cut off from the simulation",0.5357142857142857,0.904029304029304,
+"real UAH drivers, cut off from the other real drivers",0.8416971916971917,0.904029304029304,
+plain index on the same real pieces,0.8530525030525031,0.9385836385836386,
+"input tv, simulated / real",,0.5767848555084685,0.7234432234432234
+"input ta, simulated / real",,0.6246334126019886,0.8105006105006105
+"input tg, simulated / real",,0.8655581961700343,0.8335164835164836
+"input tl, simulated / real",,0.6591658249645239,0.563003663003663
+"input rel_p, simulated / real",,0.6143334467321065,0.5
+"input hw_short, simulated / real",,0.9814992764173943,0.8300366300366301
+"input a90, simulated / real",,0.5975763297286786,0.8007326007326008

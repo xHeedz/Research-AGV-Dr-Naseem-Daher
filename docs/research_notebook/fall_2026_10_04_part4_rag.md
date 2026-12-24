@@ -13,7 +13,7 @@ design diagram: `results/figures/rag_design.png`.
   - neighbours are chosen by context, not by driving features: neighbours in feature space drive like the window itself, so its percentile among them would sit near 50 for everybody
   - numpy distances instead of FAISS: exact and fast enough at this size (a few thousand to about 600k windows); FAISS can replace `query` without changing anything else
 - `datasets/contexts.py`: `uah_context` (OSM speed limit, lane change events), `sumo_context`, `ngsim_context` (density to traffic state), `pneuma_context`
-- `knowledge/`: one markdown file per region (spain, united_states, greece, lebanon, germany, simulation) with following distance guidance and default limits, each with sources. used only by `explain()`, never in the score
+- `knowledge/`: one markdown file per region (uah, united_states, greece, lebanon, germany, simulation) with following distance guidance and default limits, each with sources. used only by `explain()`, never in the score
 - `explain()`: context score, matched level and number of neighbours, largest term, time headway against the local guidance, naming the knowledge file. template text, no LLM (an LLM cannot sit in the 10 Hz ROS2 loop). examples: `docs/hand_checks/rag_explanations.md`
 - tests: `tests/test_rag.py`
 
@@ -69,7 +69,7 @@ share of NGSIM windows flagged (context score >= 95):
 
 ## explanation examples (`docs/hand_checks/rag_explanations.md`)
 
-- UAH aggressive window (D6 motorway, raw 80.1): context score 100 among 200 normal motorway windows; proximity 48.8 of 80.1 points; 11.0 m at 110 km/h = 0.4 s headway against 2 s guidance (`knowledge/spain.md`); flagged.
+- UAH aggressive window (D6 motorway, raw 80.1): context score 100 among 200 normal motorway windows; proximity 48.8 of 80.1 points; 11.0 m at 110 km/h = 0.4 s headway against 2 s guidance (`knowledge/uah.md`); flagged.
 - UAH normal window (median raw 29.3): context score 72; speed term largest, 94 km/h on a 90 km/h road.
 - SUMO jam, normal driver (raw 68.8): context score 80 among normal jam windows; proximity 66.1 of 68.8 points from a 4.5 m gap at 6 km/h, which is a 2.5 s headway: in metres a stopped queue reads as tailgating, which is bug 4 again.
 

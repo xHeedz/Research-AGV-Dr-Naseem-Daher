@@ -160,7 +160,7 @@ def main(steps, seeds, workers, max_cars):
     with get_context("spawn").Pool(workers) as pool:
         for r in pool.imap_unordered(job, jobs):
             rows += r
-            pd.DataFrame(rows).to_csv(os.path.join(DATA_DIR, "german_real.csv"), index=False)
+            pd.DataFrame(rows).sort_values(["model", "seed", "dataset"]).to_csv(os.path.join(DATA_DIR, "german_real.csv"), index=False)   # jobs finish in any order
     res = pd.DataFrame(rows)
     with pd.option_context("display.width", 200):
         print(res.groupby(["dataset", "model"])[["auc", "spearman", "coverage90", "mean_sigma"]].mean().round(3).to_string())

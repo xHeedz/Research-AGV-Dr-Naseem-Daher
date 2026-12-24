@@ -73,7 +73,7 @@ def main(steps, seeds, workers):
     with get_context("spawn").Pool(workers) as pool:
         for r in pool.imap_unordered(job, jobs):
             rows += r
-            pd.DataFrame(rows).to_csv(os.path.join(DATA_DIR, "german_real_fsm.csv"), index=False)
+            pd.DataFrame(rows).sort_values(["model", "seed", "dataset"]).to_csv(os.path.join(DATA_DIR, "german_real_fsm.csv"), index=False)   # jobs finish in any order
     res = pd.DataFrame(rows)
     print(res.groupby(["model", "dataset"])["auc"].mean().unstack().round(3)[list(ROAD)].to_string())
 
