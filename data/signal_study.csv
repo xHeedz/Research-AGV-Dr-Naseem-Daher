@@ -1,0 +1,75 @@
+kind,variant,AUC,balanced_accuracy,added
+single,speed term,0.7133,,speed
+single,acceleration term,0.8186,,accel
+single,gap term,0.8047,,gap
+single,lane term,0.5619,,lane
+single,speed over the limit,0.7131,,rel_limit
+single,share over 15% of the limit,0.6533,,o15
+single,speed variability,0.7429,,v_std
+single,90th percentile |a|,0.8129,,a90
+single,"jerk, 90th percentile",0.8347,,jerk90
+single,large negative jerk,0.5052,,negjerk
+single,harsh brakes,0.5121,,brake
+single,harsh accelerations,0.5252,,accel_ev
+single,cornering (lateral acceleration),0.5755,,lat90
+single,lane changes,0.5678,,lc
+single,headway below 0.5 s,0.8194,,h05
+single,share of following below 1 s,0.7966,,h1
+single,time to collision,0.5793,,ttc
+single,5 min memory,0.9297,,mem300
+base,four terms,0.9001,0.8011,
+add one to four terms,speed over the limit,0.9286,0.8228,rel_limit
+add one to four terms,share over 15% of the limit,0.9399,0.8517,o15
+add one to four terms,speed variability,0.9,0.7991,v_std
+add one to four terms,90th percentile |a|,0.9001,0.8003,a90
+add one to four terms,"jerk, 90th percentile",0.9073,0.8463,jerk90
+add one to four terms,large negative jerk,0.901,0.8002,negjerk
+add one to four terms,harsh brakes,0.8998,0.7944,brake
+add one to four terms,harsh accelerations,0.8981,0.7938,accel_ev
+add one to four terms,cornering (lateral acceleration),0.91,0.816,lat90
+add one to four terms,lane changes,0.9106,0.8172,lc
+add one to four terms,headway below 0.5 s,0.9196,0.8368,h05
+add one to four terms,share of following below 1 s,0.8952,0.8018,h1
+add one to four terms,time to collision,0.8996,0.8038,ttc
+forward from four terms,+ share over 15% of the limit,0.9399,0.8517,o15
+forward from four terms,"+ jerk, 90th percentile",0.9481,0.8897,jerk90
+forward from four terms,+ cornering (lateral acceleration),0.9481,0.8979,lat90
+forward from four terms,+ harsh brakes,0.9483,0.9005,brake
+nested from four terms,"signals chosen on 5 drivers, tested on the 6th",0.9471,0.8845,D1: o15+jerk90; D2: o15+jerk90; D3: o15+jerk90; D4: o15+h05; D5: o15+jerk90; D6: o15+h05
+base,four terms + memory,0.922,0.8471,
+add one to four terms + memory,speed over the limit,0.9421,0.8603,rel_limit
+add one to four terms + memory,share over 15% of the limit,0.9567,0.9002,o15
+add one to four terms + memory,speed variability,0.922,0.8484,v_std
+add one to four terms + memory,90th percentile |a|,0.9215,0.8536,a90
+add one to four terms + memory,"jerk, 90th percentile",0.9291,0.8701,jerk90
+add one to four terms + memory,large negative jerk,0.9218,0.8429,negjerk
+add one to four terms + memory,harsh brakes,0.9216,0.8539,brake
+add one to four terms + memory,harsh accelerations,0.921,0.8452,accel_ev
+add one to four terms + memory,cornering (lateral acceleration),0.924,0.8502,lat90
+add one to four terms + memory,lane changes,0.9266,0.8542,lc
+add one to four terms + memory,headway below 0.5 s,0.9309,0.8829,h05
+add one to four terms + memory,share of following below 1 s,0.9194,0.8347,h1
+add one to four terms + memory,time to collision,0.9207,0.8346,ttc
+forward from four terms + memory,+ share over 15% of the limit,0.9567,0.9002,o15
+forward from four terms + memory,+ headway below 0.5 s,0.9627,0.9129,h05
+forward from four terms + memory,"+ jerk, 90th percentile",0.967,0.9218,jerk90
+forward from four terms + memory,+ harsh brakes,0.9669,0.9248,brake
+nested from four terms + memory,"signals chosen on 5 drivers, tested on the 6th",0.9618,0.8978,D1: jerk90+o15; D2: o15+jerk90; D3: o15+jerk90; D4: o15+h05; D5: o15+jerk90; D6: o15+h05
+"all signals, drop one",without speed over the limit,0.9637,0.9116,rel_limit
+"all signals, drop one",without share over 15% of the limit,0.9564,0.8837,o15
+"all signals, drop one",without speed variability,0.963,0.9035,v_std
+"all signals, drop one",without 90th percentile |a|,0.9636,0.9094,a90
+"all signals, drop one","without jerk, 90th percentile",0.9583,0.9088,jerk90
+"all signals, drop one",without large negative jerk,0.9633,0.9087,negjerk
+"all signals, drop one",without harsh brakes,0.9634,0.9063,brake
+"all signals, drop one",without harsh accelerations,0.9641,0.9097,accel_ev
+"all signals, drop one",without cornering (lateral acceleration),0.964,0.9106,lat90
+"all signals, drop one",without lane changes,0.9636,0.9077,lc
+"all signals, drop one",without headway below 0.5 s,0.9587,0.8974,h05
+"all signals, drop one",without share of following below 1 s,0.964,0.9069,h1
+"all signals, drop one",without time to collision,0.9641,0.9093,ttc
+"all signals, drop one",without speed term,0.9644,0.9196,speed
+"all signals, drop one",without acceleration term,0.9639,0.9047,accel
+"all signals, drop one",without gap term,0.9636,0.9067,gap
+"all signals, drop one",without lane term,0.9652,0.9116,lane
+all signals,four terms + memory + all 13 candidates,0.9633,0.9055,

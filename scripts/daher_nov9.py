@@ -208,7 +208,7 @@ def main():
 
     # 4. other countries
     rows = []
-    for name, f, lab in (("UAH Spain, normal", "uah", "normal"), ("UAH Spain, aggressive", "uah", "aggressive"),
+    for name, f, lab in (("UAH, normal", "uah", "normal"), ("UAH, aggressive", "uah", "aggressive"),
                          ("SUMO normal", "planted", "normal"), ("SUMO aggressive", "planted", "aggressive"),
                          ("NGSIM US-101 (USA, jam)", "ngsim_us_101", None), ("NGSIM I-80 (USA)", "ngsim_i_80", None),
                          ("NGSIM Lankershim (USA, urban)", "ngsim_lankershim", None),

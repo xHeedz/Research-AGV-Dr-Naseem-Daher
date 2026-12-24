@@ -1,0 +1,52 @@
+script,output,result,largest_difference
+build_clean_tables.py --only uah,clean/uah.csv.gz,identical,0.0
+drivesafe_compare.py,drivesafe_windows.csv,identical,0.0
+drivesafe_compare.py,drivesafe_compare.csv,identical,0.0
+drivesafe_compare.py,drivesafe_rules.json,identical,0.0
+drivesafe_windows_fixed.py,drivesafe_windows_fixed.csv,identical,0.0
+ai_opt_confidence.py,ai_opt_confidence.csv,identical,0.0
+ai_opt_confidence.py,ai_opt_per_driver.csv,identical,0.0
+ai_opt_confidence.py,formula_road_cutoffs.csv,identical,0.0
+ai_opt_ablation.py,ai_opt_ablation.csv,identical,0.0
+ai_opt_weights.py,ai_opt_weights.csv,identical,0.0
+ai_opt_noise.py,ai_opt_noise.csv,identical,0.0
+signal_study.py,signal_study.csv,identical,0.0
+signal_study.py,signal_study_windows.csv,identical,0.0
+ai_opt_robust.py,ai_opt_robust.csv,identical,0.0
+ai_opt_robust.py,ai_opt_robust_intervals.csv,identical,0.0
+paper_numbers.py,paper_numbers.csv,identical,0.0
+extended_index.py,extended_index.csv,identical,0.0
+extended_index.py,extended_index_weights.json,identical,0.0
+acceleration_study.py,acceleration_study.csv,identical,0.0
+constants_audit.py,constants_audit.csv,identical,0.0
+constants_audit.py,constants_nested.csv,identical,0.0
+state_vector.py,state_vector.csv,identical,0.0
+state_vector.py,state_vector_windows.csv,identical,0.0
+state_vector.py,state_vector_model.json,identical,0.0
+ai_opt_generalize.py,ai_opt_generalize.csv,identical,0.0
+report_numbers.py,report_drivers.csv,identical,0.0
+report_numbers.py,report_weights.csv,identical,0.0
+report_numbers.py,report_noise.csv,identical,0.0
+report_numbers.py,report_differences.csv,identical,0.0
+report_numbers.py,report_signed.csv,identical,0.0
+decision_time.py,decision_time.csv,identical,0.0
+decision_time.py,decision_time_acts.csv,identical,0.0
+ppo_ai_opt.py --reuse,ppo_ai_opt.csv,identical,0.0
+ppo_ai_opt.py --reuse,ppo_ai_opt_episodes.csv,identical,0.0
+transfer_three_countries.py,transfer_three_countries.csv,identical,0.0
+transfer_three_countries.py,transfer_three_countries_weights.json,identical,0.0
+sim_to_real.py,sim_to_real.csv,identical,0.0
+source_checks.py,source_checks.csv,identical,0.0
+us_to_german.py,us_to_german.csv,identical,0.0
+transfer_real_roads.py,transfer_real_roads.csv,identical,0.0
+human_ratings_i80.py,human_ratings_i80.csv,identical,0.0
+human_ratings_i80.py,human_ratings_i80_agreement.csv,identical,0.0
+other_vehicles.py,other_vehicles.csv,identical,0.0
+other_vehicles.py,other_vehicles_summary.csv,identical,0.0
+other_vehicles.py --fused,other_vehicles_fused.csv,identical,0.0
+ppo_belief_summary.py,ppo_belief_summary.csv,identical,0.0
+agent_comparison.py,agent_comparison.csv,identical,0.0
+planted_drivers.py,roundabout_medium_s3.per_second.csv.gz,identical,
+planted_drivers.py,merge_medium_s8.per_second.csv.gz,identical,
+planted_drivers.py,urban_medium_s16.per_second.csv.gz,identical,
+planted_drivers.py,indiajn_medium_s15.per_second.csv.gz,identical,

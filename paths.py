@@ -4,7 +4,8 @@ import os
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
-DATA_DIR = os.path.join(ROOT, "data")
+# VIPP_DATA_DIR: another folder next to data/, used by scripts/reproduce.py so that a check never touches the stored results
+DATA_DIR = os.environ.get("VIPP_DATA_DIR") or os.path.join(ROOT, "data")
 LOG_DIR = os.path.join(DATA_DIR, "logs")
 FIG_DIR = os.path.join(ROOT, "results", "figures")
 SLIDES_DIR = os.path.join(ROOT, "docs", "slides")

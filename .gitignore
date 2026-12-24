@@ -30,3 +30,30 @@ data/sumo_continuous/
 data/sumo_planted_lb/
 data/gaussian_traces.csv.gz
 data/smoothing_windows_planted.csv.gz
+
+# scratch copy made by scripts/reproduce.py
+data_check/
+data/sumo_planted_equal/
+data/sumo_planted_in/
+data/sumo_planted_fresh/
+data/sumo_neighbours/
+data/clips/
+
+# one row per car, window or episode of a licensed recording (UAH-DriveSet, levelXdata, GraphRQI labels): no redistribution
+data/ppo_*_cars.csv
+data/ppo_*_episodes.csv
+data/signal_study_windows.csv
+data/state_vector_windows.csv
+data/human_labels_argoverse_cars.csv
+data/human_ratings_i80.csv
+
+# earlier agents, trained again by scripts/ppo_after.py, ppo_uah_to_german.py and ppo_belief.py (the final ones, ppo_ai_opt_*, are stored)
+data/ppo_after_*.zip
+data/ppo_uah_*.zip
+data/ppo_belief_*.zip
+
+# course documents, footage of recorded drivers and templates stay on the computer
+scripts/vipp301_docs/tex/
+scripts/vipp301_docs/deck_assets/
+docs/templates/
+results/figures/report/

@@ -317,7 +317,7 @@ def s_vocab_problem(prs, crest, logo, n):
                "aggressive."),
               ("10 s", "Window", "Each drive is cut into 10 second pieces. Every piece gets its own score."),
               ("L", "Label", "The answer stored with the data: conservative, normal or aggressive."),
-              ("UAH", "UAH dataset", "Real drives in Spain. Six drivers drove calm and aggressive on purpose, filmed "
+              ("UAH", "UAH dataset", "Real drives. Six drivers drove calm and aggressive on purpose, filmed "
                "from the dashboard."),
               ("Σ", "Formula and weights", "Each signal gets a weight (how much it counts). The weighted sum is the score."),
               ("27.5", "Cut-off", "A line on the score. Above 27.5 the window is called aggressive."),

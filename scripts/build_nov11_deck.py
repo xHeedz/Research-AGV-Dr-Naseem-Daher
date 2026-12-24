@@ -58,7 +58,7 @@ def s_title(prs, crest, logo, n):
                             [("Supervisor: Dr. Naseem Daher  ·  American University of Beirut", {"color": "E8C9CE", "size": 13})]])
     say(s, "Title", "Two topics from the last meeting. First, the reward of the labelling agent: every term, what it asks the "
         "agent to do, and what changing it did in the runs already made (new reward experiments come next week). Second, "
-        "generalization: the model was built on a simulator calibrated to US traffic and on real Spanish drivers (UAH); "
+        "generalization: the model was built on a simulator calibrated to US traffic and on real drivers (UAH); "
         "how it holds on German roads, and on a simulated Beirut.")
     return s
 
@@ -141,7 +141,7 @@ def s_germany(prs, crest, logo, n):
     tb(s, MX + 0.2, 1.7, 3.2, 0.4, "built on", size=14, color=MAROON, bold=True)
     tb(s, MX + 0.2, 2.15, 3.2, 1.6, [[("SUMO drivers, headways calibrated to US-101 traffic (NGSIM)", {"size": 13, "color": INK})],
                                     [("", {"size": 6})],
-                                    [("real drivers from UAH (Spain)", {"size": 13, "color": INK})]])
+                                    [("real drivers from UAH", {"size": 13, "color": INK})]])
     tb(s, MX + 0.2, 3.75, 3.2, 0.4, "German differences", size=14, color=MAROON, bold=True)
     tb(s, MX + 0.2, 4.2, 3.2, 2.2, [[("no speed limit on part of the autobahn", {"size": 13, "color": INK})],
                                    [("strict keep right, no overtaking on the right", {"size": 13, "color": INK})],
@@ -165,7 +165,7 @@ def s_germany(prs, crest, logo, n):
        color=MAROON, bold=True)
     say(s, "From the US calibrated simulator to Germany",
         "What the model was built on: SUMO drivers whose following distances were calibrated to US-101 traffic, and real "
-        "drivers from the UAH data set, which is Spanish. Germany differs: part of the autobahn has no speed limit, keep "
+        "drivers from the UAH data set. Germany differs: part of the autobahn has no speed limit, keep "
         "right is strict, and there are many trucks. Top table, simulated autobahn with true labels, three seeds: the agent "
         "with plain inputs gets 72.9%; with relative inputs (speed compared with the limit and with the traffic around) it "
         "gets 80.7% without ever seeing the autobahn. Adding a 'Germany' flag or training on the autobahn alone was worse. "
