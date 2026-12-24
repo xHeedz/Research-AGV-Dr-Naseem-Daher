@@ -24,3 +24,12 @@ env/sumo_scenarios/planted/
 data/german_windows.csv.gz
 data/clean/
 data/sumo_planted_de/
+
+# window tables made from UAH-DriveSet, DriveDNA, pNEUMA and NGSIM: written again by the scripts from the recordings
+data/drivedna_windows.csv.gz
+data/drivesafe_windows.csv
+data/drivesafe_windows_fixed.csv
+data/drivesafe_windows_memory.csv
+data/uah_windows.csv
+data/unlabelled_windows.csv.gz
+data/smoothing_windows.csv
