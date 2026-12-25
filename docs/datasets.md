@@ -37,5 +37,8 @@ I-80 (3 periods), Lankershim (2) and Peachtree (2) restart Frame_ID and reuse Ve
 
 DriveDNA: Wang et al., "DriveDNA: A Large-Scale Multimodal Naturalistic Driving Dataset and Benchmark for Driving Style Identification", arXiv 2607.23822; DriveDNA-Sample (huggingface.co/datasets/HenryYHW/DriveDNA-Sample), research-only licence. only the signal CSVs are used.
 
-
 pNEUMA: data source pNEUMA, open-traffic.epfl.ch (Barmpounakis and Geroliminis, "On the new era of urban traffic monitoring with massive drone data: The pNEUMA large-scale field experiment", Transportation Research Part C, 2020; DOI 10.5281/zenodo.10491409), CC BY-NC 4.0, non commercial use. slot used: drones 1 to 10, 24 Oct 2018, 08:30 to 09:00.
+
+UAH-DriveSet: Romera, Bergasa and Arroyo, "Need data for driver behaviour analysis? Presenting the public UAH-DriveSet", IEEE ITSC 2016 (www.robesafe.uah.es/personal/eduardo.romera/uah-driveset). non commercial use, a reference is required, the dataset and modified versions of it may not be distributed. abstract derivatives (trained models, annotations) are allowed when the dataset cannot be recovered from them. `data/uah_trip_coverage.csv` (trip name, length, number of windows, detection shares) is such a derivative.
+
+NGSIM: U.S. Department of Transportation, Federal Highway Administration, "Next Generation Simulation (NGSIM) Vehicle Trajectories and Supporting Data" (data.transportation.gov), CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0). `data/ngsim_vehicles.csv` (mean speed and index scores of each US-101 car) is computed from it and shared under the same licence.
