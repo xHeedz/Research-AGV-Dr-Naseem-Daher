@@ -1,0 +1,16 @@
+road,labelled_drivers,balanced_accuracy,low,high
+German autobahn,10,0.8907,0.7555,0.9543
+German autobahn,20,0.9241,0.8531,0.9550
+German autobahn,50,0.9413,0.9039,0.9551
+German autobahn,100,0.9483,0.9239,0.9552
+German autobahn,200,0.9516,0.9469,0.9555
+Indian arterial,10,0.8748,0.7496,0.9379
+Indian arterial,20,0.9042,0.8313,0.9386
+Indian arterial,50,0.9224,0.8849,0.9389
+Indian arterial,100,0.9282,0.8984,0.9389
+Indian arterial,200,0.9335,0.9141,0.9390
+Indian junction,10,0.8249,0.6926,0.8732
+Indian junction,20,0.8461,0.7865,0.8732
+Indian junction,50,0.8604,0.8210,0.8749
+Indian junction,100,0.8667,0.8454,0.8797
+Indian junction,200,0.8685,0.8627,0.8805

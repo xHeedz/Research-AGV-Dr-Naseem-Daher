@@ -1,4 +1,4 @@
-"""The data check on small throwaway repositories with dummy files, no real table is involved."""
+"""The data check on small temporary repositories with invented files."""
 import os
 import shutil
 import subprocess
@@ -9,7 +9,7 @@ import pytest
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SCRIPT = os.path.join(ROOT, "scripts", "check_unpublished_data.py")
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
-from check_unpublished_data import REMOVED, blocked, rules  # noqa: E402
+from check_unpublished_data import TABLES, blocked  # noqa: E402
 
 
 def git(repo, *args):
@@ -39,7 +39,7 @@ def repo(tmp_path):
     shutil.copy(os.path.join(ROOT, ".gitignore"), str(r / ".gitignore"))
     git(r, "add", ".gitignore")
     git(r, "commit", "-m", "start")
-    commit(r, "data/uah_summary.json", "{}")
+    commit(r, "results/uah_summary.csv")
     return r
 
 
@@ -47,7 +47,9 @@ def test_clean_repository_passes(repo):
     assert check(repo)[0] == 0
 
 
-@pytest.mark.parametrize("path", REMOVED[:-1] + ["data/labeling_rl_episodes_wait0.002.csv.gz", "data/ppo_new_cars.csv", "data/clean/uah.csv.gz"])
+@pytest.mark.parametrize("path", [f"results/{t}" for t in TABLES if "*" not in t] + [
+    "data/labeling_rl_episodes_1.csv.gz", "results/ppo_new_cars.csv",
+                                  "data/clean/uah.csv.gz", "data/new.csv"])
 def test_tracked_table_fails(repo, path):
     commit(repo, path)
     code, out = check(repo)
@@ -72,26 +74,14 @@ def test_table_brought_back_by_a_merge_fails(repo):
     assert check(repo)[0] == 1
 
 
-def test_removed_tables_stay_blocked_without_gitignore_lines(repo):
-    commit(repo, ".gitignore", "__pycache__/\n")
-    commit(repo, "data/uah_windows.csv")
-    assert check(repo)[0] == 1
-
-
 def test_shallow_clone_is_not_called_clean(repo, tmp_path):
     git(tmp_path, "clone", "--depth", "1", repo.as_uri(), "shallow")
     assert check(tmp_path / "shallow")[0] == 2
 
 
 def test_names():
-    p = rules(ROOT)
-    for path in ("other/UAH_windows.csv", "data/uah_windows.csv.gz", "data/drivedna_windows.csv"):
-        assert blocked(path, p)
-    for path in ("data/uah_summary.json", "data/uah_relabel.csv", "scripts/drivesafe_windows_fixed.py",
-                 "data/ppo_after_seeds.csv", "data/labeling_rl_planted_episodes_seed0.csv.gz"):
-        assert blocked(path, p) is None
-
-
-def test_gitignore_still_lists_the_removed_tables():
-    with open(os.path.join(ROOT, ".gitignore"), encoding="utf-8") as f:
-        assert set(REMOVED) <= set(f.read().split())
+    for path in ("other/UAH_windows.csv", "data/uah_windows.csv.gz", "results/drivedna_windows.csv", "data/clean/highd.csv.gz"):
+        assert blocked(path)
+    for path in ("results/uah_methods.csv", "scripts/drivesafe_windows.py", "data/ppo_after_seeds.csv",
+                 "results/complete_model.csv"):
+        assert blocked(path) is None

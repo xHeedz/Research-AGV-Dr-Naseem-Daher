@@ -1,0 +1,10 @@
+traffic,drivers,time_below_half_a_second,seconds_of_hard_braking_per_minute
+UAH,aggressive,0.2169,0.0456
+UAH,normal,0.0122,0.0183
+simulated highways,aggressive,0.0041,0.6482
+simulated highways,conservative,0.0003,0.4264
+simulated highways,normal,0.0003,0.4634
+simulated highways,truck,0.0001,0.0000
+simulated jam,aggressive,0.0030,4.5410
+simulated jam,conservative,0.0006,2.7774
+simulated jam,normal,0.0003,3.5615

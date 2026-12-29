@@ -1,0 +1,23 @@
+constant,model,used,balanced_accuracy_used,balanced_accuracy_nested,chosen
+speed scale,index,150.0000,0.8185,0.8075,180 150 150 150 180 150
+speed scale,AI_opt,150.0000,0.8989,0.8942,180 180 150 150 150 150
+speed power,index,2.0000,0.8185,0.8235,4 3 3 4 4 4
+speed power,AI_opt,2.0000,0.8989,0.9071,3 4 4 4 4 4
+acceleration scale,index,5.0000,0.8185,0.8266,2 2 2 2 2 2
+acceleration scale,AI_opt,5.0000,0.8989,0.9044,2 2 2 2 2 2
+acceleration power,index,1.0000,0.8185,0.8244,0.5 0.5 0.5 0.5 0.5 0.5
+acceleration power,AI_opt,1.0000,0.8989,0.8973,1 1 1 1 2 0.5
+gap scale,index,50.0000,0.8185,0.8177,50 50 50 30 50 30
+gap scale,AI_opt,50.0000,0.8989,0.9055,30 30 30 30 30 30
+headway scale,index,3.0000,0.8185,0.8185,2 4 2 2 3 2
+headway scale,AI_opt,3.0000,0.8989,0.9109,2 2 2 2 2 2
+alpha,index,0.5000,0.8185,0.8403,1 1 1 1 1 1
+alpha,AI_opt,0.5000,0.8989,0.9121,1 1 1 1 1 1
+lane scale,index,1.5000,0.8185,0.8232,1.0 0.6 0.85 0.6 0.6 0.6
+lane scale,AI_opt,1.5000,0.8989,0.9008,2.0 2.0 2.0 1.5 0.85 2.0
+over the limit,AI_opt,0.1500,0.8989,0.9001,0.1 0.1 0.1 0.3 0.3 0.1
+short headway,AI_opt,0.5000,0.8989,0.8972,0.4 0.5 0.5 0.4 0.5 0.4
+hard brake,AI_opt,0.1900,0.8989,0.8993,0.19 0.19 0.1 0.1 0.1 0.1
+hard acceleration,AI_opt,0.1200,0.8989,0.9009,0.2 0.2 0.2 0.3 0.2 0.08
+memory,AI_opt,300.0000,0.8989,0.9052,1200 1200 1200 600 1200 1200
+penalty,AI_opt,0.0100,0.8989,0.9048,0.001 0.001 0.1 0.1 0.001 0.01

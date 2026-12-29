@@ -1,0 +1,28 @@
+part,value
+"start, a car with median inputs",-2.2268
+speed,0.8625
+acceleration,0.0181
+closeness,0.1567
+lane offset,0.0000
+speed above the traffic,-0.5077
+following time below 1 s,0.3596
+a90,0.0011
+memory of 5 min,0.2313
+time 15% over the limit,0.0000
+time below 0.5 s,0.0000
+hard brakes,-0.0000
+hard accelerations,0.0000
+all time below 1 s,0.2465
+memory of 10 s,0.2953
+mean danger,-0.0020
+headway,-0.1130
+inverse headway,-0.3183
+gap,0.0550
+change of headway,0.0499
+predicted short headway,1.3450
+headway to nearest vehicle,0.0770
+relative speed of nearest vehicle,0.0082
+log odds,0.5385
+score,63.1462
+chance in percent,40.9091
+broke the rule later,1.0000

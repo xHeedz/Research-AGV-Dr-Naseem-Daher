@@ -1,0 +1,27 @@
+quantity,value
+"acceleration level 1, lowest 5% of the peak (g)",0.0450
+"acceleration level 2, lowest 5% of the peak (g)",0.0340
+"brake level 1, lowest 5% of the peak (g)",0.1085
+"brake level 2, lowest 5% of the peak (g)",0.1893
+"brake level 3, lowest 5% of the peak (g)",0.4376
+"turn level 1, lowest 5% of the peak (g)",0.0444
+"turn level 2, lowest 5% of the peak (g)",0.0698
+"acceleration level 1, median of the peak (g)",0.0920
+"acceleration level 2, median of the peak (g)",0.1235
+"brake level 1, median of the peak (g)",0.1370
+"brake level 2, median of the peak (g)",0.2365
+"brake level 3, median of the peak (g)",0.4620
+"turn level 1, median of the peak (g)",0.1210
+"turn level 2, median of the peak (g)",0.2135
+"correlation of the speeding score, 0% over the limit",-0.6914
+"correlation of the speeding score, 5% over the limit",-0.8226
+"correlation of the speeding score, 10% over the limit",-0.8851
+"correlation of the speeding score, 15% over the limit",-0.9105
+"correlation of the speeding score, 20% over the limit",-0.8406
+"correlation of the speeding score, 30% over the limit",-0.7964
+"correlation of the following score, headway below 0.5 s",-0.9756
+"correlation of the following score, headway below 0.8 s",-0.8651
+"correlation of the following score, headway below 1.0 s",-0.7948
+"correlation of the following score, headway below 1.2 s",-0.7377
+"correlation of the following score, headway below 1.5 s",-0.6819
+"correlation of the following score, headway below 2.0 s",-0.6373

@@ -1,3 +1,1 @@
-from .aggressiveness_model import AggressivenessModel
-
-__all__ = ["AggressivenessModel"]
+"""The index, the optimised index and the measures used to judge them."""

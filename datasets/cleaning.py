@@ -1,31 +1,25 @@
 """
-One cleaning step for every per second table (scripts/audit_datasets.py found the problems; numbers there).
+Cleaning rules shared by all sources. Unknown values become NaN and are later left out, never counted as 0.
 
-Input columns: t, speed_kmh, accel, gap_m, wave_m (+ lane_valid where the source has it). Output adds `leader`
-(1 car ahead, 0 known no car ahead, NaN unknown) and replaces unknown values by NaN instead of 0:
+    1  acceleration above 8 m/s2: the row is dropped
+    2  lane offset unknown: no lanes in the source, lane not detected, or more than 2 m
+    3  gap impossible above 20 km/h (below 2 m or 0.3 s): unknown
+    4  gap 0 means that no vehicle is ahead, except for the phone camera of UAH, where it is unknown
 
-  rule 1  accel above 8 m/s2 or at the +-9 clip: row dropped (not a car's acceleration)
-  rule 2  wave unknown: source has no lanes (pNEUMA, inD, rounD, uniD), lane not detected (lane_valid False),
-          or above 2 m (outside a lane: lane assignment error, SUMO invalid code 2^30)
-  rule 3  gap impossible while moving above 20 km/h: below 2 m or below 0.3 s headway -> gap unknown
-  rule 4  gap 0 means "no car ahead" only where the source sees every car (drones, SUMO, NGSIM, DriveDNA radar);
-          for UAH (phone camera) gap 0 means "no car detected": gap and leader unknown
-
-Unknown values are left out of a window's mean and out of the score (model/aggressiveness_model.py
-reference_score rescales the weights of the known terms), so missing data no longer reads as calm driving.
+Adds the column leader: 1 a vehicle is ahead, 0 none, NaN unknown.
 """
 import numpy as np
 import pandas as pd
 
-NO_LANES = {"pneuma", "inD", "rounD", "uniD"}
-CAMERA_GAP = {"uah"}           # gap 0 = not detected, not "no car ahead"
+NO_LANES = {"pneuma", "inD", "rounD"}
+CAMERA_GAP = {"uah"}
 ACCEL_MAX = 8.0
 WAVE_MAX = 2.0
 GAP_MIN_M, THW_MIN_S, MOVING_KMH = 2.0, 0.3, 20.0
 
 
 def clean(ps, source):
-    """(cleaned table, log dict with the number of rows each rule touched)."""
+    """returns the cleaned table and the number of rows changed by every rule"""
     d = ps.copy()
     log = {"source": source, "rows_in": len(d)}
     bad_a = (d["accel"].abs() > ACCEL_MAX) | np.isclose(d["accel"].abs(), 9.0)

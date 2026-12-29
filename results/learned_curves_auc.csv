@@ -1,0 +1,8 @@
+test,auc
+"simulated, seeds 7 to 9",0.9168
+"UAH D1, held out",0.8158
+"UAH D2, held out",0.9435
+"UAH D3, held out",0.8365
+"UAH D4, held out",0.9303
+"UAH D5, held out",0.9352
+"UAH D6, held out",0.9007

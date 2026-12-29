@@ -1,44 +1,56 @@
-# datasets: what each one measures and what its labels mean
+# Datasets
 
-every source goes through the same table before scoring: one row per second with t, speed_kmh, accel, gap_m, wave_m, then `datasets/uah.py` `windows` (10 s, step 5 s) and `model/aggressiveness_model.py` `index_features`.
+The recordings are not part of this repository. Every user obtains them from the provider and accepts the licence there. All of them are brought into the same form: one row per vehicle and second with speed, acceleration, gap to the vehicle ahead and lane offset.
 
-| source | loader | labels | label unit | speed | accel | gap | wave |
-|---|---|---|---|---|---|---|---|
-| UAH-DriveSet | `datasets/uah.py` | normal / drowsy / aggressive, acted on instruction | whole trip | GPS 1 Hz | derivative of 3 s smoothed GPS speed | phone camera, car ahead, 0 when none (47% of seconds have one) | phone camera lane offset (ignores the estimator state column, finding 10) |
-| UAH, window labels | `scripts/uah_relabel.py` | DriveSafe "ratio aggressive WINDOW" (last 60 s), SEMANTIC_ONLINE col 14 | second | | | | |
-| SUMO planted drivers | `scripts/planted_drivers.py`, `datasets/sumo_log.py` | conservative / normal / aggressive by vType (IDM tau, accel, decel, speedFactor, lcAssertive) | vehicle | TraCI, sampled 1 Hz | derivative of 3 s smoothed speed | getLeader + minGap | lateral lane position (SL2015, lcSigma 0.2 for all) |
-| NGSIM US-101, I-80 | `datasets/ngsim.py` | none | | Local_Y derivative | accel_1hz (UAH way) | Space_Headway minus leader length | Local_X minus lane median |
-| NGSIM Lankershim, Peachtree | `datasets/ngsim.py` (planar) | none | | 2-D path derivative | accel_1hz | as above | Local_X minus median per (direction, section, lane, 10 m of road: the arterials curve in the Local_X frame); through traffic on sections only |
-| pNEUMA (Athens) | `datasets/pneuma.py` | none | | pNEUMA speed, 1 Hz | derivative of 3 s smoothed speed | nearest vehicle ahead in a +-1.6 m, 30 deg cone, minus half lengths | not measurable without a lane map: 0 (three term score) |
-| DriveDNA-Sample | `datasets/drivedna.py` | none (driver ids only) | | vEgo, 1 Hz | derivative of 3 s smoothed speed | radar `leadOne_dRel` when `leadOne_status` = 1 | |(laneLeft_y + laneRight_y)| / 2; missing for 8 of 14 car models (three term score) |
+## Sources
 
-## label definitions
+| Dataset | Content | Where to obtain it | Access | Licence |
+|---|---|---|---|---|
+| UAH DriveSet | six drivers asked to drive normally, drowsily or aggressively | [robesafe.uah.es](http://www.robesafe.uah.es/personal/eduardo.romera/uah-driveset/) | download | non commercial use, no redistribution |
+| highD, exiD, inD, rounD | drone recordings of German motorways, ramps, intersections and roundabouts | [levelxdata.com](https://levelxdata.com/) | request | research licence, no redistribution |
+| NGSIM | US 101, I 80 and Lankershim Boulevard | [data.transportation.gov](https://data.transportation.gov/Automobiles/Next-Generation-Simulation-NGSIM-Vehicle-Trajector/8ect-6jqj) | download | CC BY-SA 3.0 |
+| pNEUMA | centre of Athens | [open-traffic.epfl.ch](https://open-traffic.epfl.ch/), [doi 10.5281/zenodo.10491409](https://doi.org/10.5281/zenodo.10491409) | download | CC BY-NC 4.0 |
+| Delhi and Noida | drone recordings of mixed traffic | [doi 10.5281/zenodo.17745347](https://doi.org/10.5281/zenodo.17745347) | download | CC BY 4.0 |
+| DLR Urban Traffic 1.2.0 | intersection in Braunschweig | [doi 10.5281/zenodo.14773161](https://doi.org/10.5281/zenodo.14773161) | download | CC BY-NC-SA 4.0 |
 
-- **UAH trip labels**: the driver was told to drive normally, aggressively or drowsily for the whole trip. every window inherits the trip label, including calm cruising inside an aggressive trip. DriveSafe rates only 47% of aggressive trip windows as aggressive (ratio >= 0.5) and 0% of normal trip windows (`data/uah_relabel.csv`).
-- **UAH window labels**: DriveSafe's own per minute estimate. an algorithm, not a human; it uses accelerations, brakings, car following and weaving from the same phone, so it partly measures what the index measures.
-- **SUMO planted labels**: true by construction, but the types differ mainly in IDM tau (a desired time headway), which favours a time headway proximity term.
-- **NGSIM, pNEUMA**: no labels. only distributions (per road type, per density bin) and relative statements.
+Simulated drivers come from the traffic simulator SUMO and need no recording (`scripts/simulate_drivers.py`).
 
-## recording periods (NGSIM)
+## Folder structure
 
-I-80 (3 periods), Lankershim (2) and Peachtree (2) restart Frame_ID and reuse Vehicle_ID in each period of the combined data.transportation.gov file. `datasets/ngsim.py` `_split_periods` separates them (Global_Time minus 100 ms x Frame_ID is constant within a period). before this, (Vehicle_ID, Frame_ID) de-duplication spliced two cars into one trajectory (finding 15). the US-101 5 min extract has one period.
+```
+data/recordings/
+    uah/              folders D1 to D6
+    highD/  exiD/  inD/  rounD/      files XX_recordingMeta.csv, XX_tracksMeta.csv, XX_tracks.csv
+    pneuma/           20181024_d1_0830_0900.csv to 20181024_d10_0830_0900.csv
+    india/            DEL_4.csv, DEL_5.csv, NDA_1.csv, NDA_2.csv
+    ngsim.csv         the combined file of all sites
+    braunschweig.zip  the archive as downloaded
+```
 
-## candidates checked, not used
+Another location can be given in the environment variable `AGV_RECORDINGS_DIR`.
 
-| dataset | what it has | usable for |
-|---|---|---|
-| Kaggle "Driving Behavior" (outofskills) | phone accelerometer + gyroscope, SLOW / NORMAL / AGGRESSIVE | the accel term only (no speed, gap, lane) |
-| smartphone sensor dataset, Indian drivers (Data in Brief 2022, PMC8914310) | accelerometer + gyroscope, driving events | the accel term only |
-| multi class driver behaviour dataset (Data in Brief 2025, PMC12019831) | 7,286 in cabin images: safe, phone, texting, turning, other distraction | nothing (distraction from images, no kinematics) |
-| highD, exiD, rounD (levelXdata) | drone trajectories, German highway, ramps, roundabouts | full index; access by application form (Hadi) |
-| INTERACTION, MiTra | merges, roundabouts, intersections; freeway with ramps | full index; not downloaded yet |
+## What is measured
 
-## attribution
+| Source | Gap to the vehicle ahead | Lane offset | Ground truth |
+|---|---|---|---|
+| UAH DriveSet | phone camera; unknown when no vehicle is detected | phone camera | instruction given to the driver |
+| Simulation | from the simulator | from the simulator | planted driver type |
+| highD, exiD | from the file | from the file | rule broken later |
+| NGSIM | from the file | distance from the median path of the lane | rule broken later |
+| inD, rounD, pNEUMA, Braunschweig | nearest vehicle ahead, from the positions | unknown | rule broken later |
+| Delhi and Noida | nearest vehicle whose body overlaps sideways, from the positions | unknown | rule broken later |
 
-DriveDNA: Wang et al., "DriveDNA: A Large-Scale Multimodal Naturalistic Driving Dataset and Benchmark for Driving Style Identification", arXiv 2607.23822; DriveDNA-Sample (huggingface.co/datasets/HenryYHW/DriveDNA-Sample), research-only licence. only the signal CSVs are used.
+The speed is smoothed over 3 s and the acceleration is its derivative in every source. The cleaning rules are listed in `datasets/cleaning.py`.
 
-pNEUMA: data source pNEUMA, open-traffic.epfl.ch (Barmpounakis and Geroliminis, "On the new era of urban traffic monitoring with massive drone data: The pNEUMA large-scale field experiment", Transportation Research Part C, 2020; DOI 10.5281/zenodo.10491409), CC BY-NC 4.0, non commercial use. slot used: drones 1 to 10, 24 Oct 2018, 08:30 to 09:00.
+## References
 
-UAH-DriveSet: Romera, Bergasa and Arroyo, "Need data for driver behaviour analysis? Presenting the public UAH-DriveSet", IEEE ITSC 2016 (www.robesafe.uah.es/personal/eduardo.romera/uah-driveset). non commercial use, a reference is required, the dataset and modified versions of it may not be distributed. abstract derivatives (trained models, annotations) are allowed when the dataset cannot be recovered from them. `data/uah_trip_coverage.csv` (trip name, length, number of windows, detection shares) is such a derivative.
-
-NGSIM: U.S. Department of Transportation, Federal Highway Administration, "Next Generation Simulation (NGSIM) Vehicle Trajectories and Supporting Data" (data.transportation.gov), CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0). `data/ngsim_vehicles.csv` (mean speed and index scores of each US-101 car) is computed from it and shared under the same licence.
+- E. Romera, L. M. Bergasa and R. Arroyo, "Need data for driver behaviour analysis? Presenting the public UAH DriveSet," IEEE ITSC, 2016.
+- R. Krajewski et al., "The highD dataset," IEEE ITSC, 2018.
+- J. Bock et al., "The inD dataset," IEEE IV, 2020.
+- R. Krajewski et al., "The rounD dataset," IEEE ITSC, 2020.
+- T. Moers et al., "The exiD dataset," IEEE IV, 2022.
+- U.S. Federal Highway Administration, "Next Generation Simulation (NGSIM) vehicle trajectories and supporting data," 2016.
+- E. Barmpounakis and N. Geroliminis, "On the new era of urban traffic monitoring with massive drone data," Transportation Research Part C, vol. 111, 2020.
+- Y. Ali et al., "Microscopic vehicle trajectory datasets from UAV-collected video for heterogeneous, area-based urban traffic," arXiv 2512.11898, 2025.
+- C. Schicktanz et al., "The DLR urban traffic dataset (DLR-UT)," IEEE IV, 2025.
+- P. A. Lopez et al., "Microscopic traffic simulation using SUMO," IEEE ITSC, 2018.

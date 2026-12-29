@@ -1,12 +1,10 @@
 """
-Additive Kolmogorov-Arnold Network (Liu et al. 2024, "KAN: Kolmogorov-Arnold Networks", arXiv 2404.19756), one layer:
+Additive Kolmogorov Arnold network with one layer (Liu et al. 2024, arXiv 2404.19756):
 
-    score(x) = bias + sum_i  m_i * phi_i(x_i),     phi_i(x) = w_i * silu(x) + sum_j c_ij * B_j(x)
+    score(x) = bias + sum of phi_i(x_i),    phi_i(x) = w_i silu(x) + sum of c_ij B_j(x)
 
-Every input x_i gets its own learned curve phi_i: a cubic (degree k) B-spline on a grid of G intervals plus a SiLU
-base term, as in the KAN paper. Unknown inputs (NaN) are masked out (m_i = 0) instead of filled with 0, the same rule
-as the reference formula. With one layer the model is fully readable: plot phi_i to see the learned shape of each
-term, or fit it with a simple formula (symbolic_fit) to get an equation.
+Every input has its own learned curve phi_i from cubic B-splines, so the model can be read by plotting the curves. Unknown
+inputs (NaN) are left out.
 """
 import numpy as np
 import torch
@@ -14,7 +12,7 @@ import torch.nn as nn
 
 
 def bspline_basis(x, grid, k):
-    """x (N, D), grid (D, G + 2k + 1) knots -> (N, D, G + k) B-spline basis values (Cox-de Boor recursion)"""
+    """values of the B-splines of degree k (Cox and de Boor recursion): x (N, D), knots (D, G + 2k + 1), result (N, D, G + k)"""
     x = x.unsqueeze(-1)
     b = ((x >= grid[:, :-1]) & (x < grid[:, 1:])).to(x.dtype)
     for p in range(1, k + 1):
@@ -37,7 +35,7 @@ class AdditiveKAN(nn.Module):
         self.lo, self.hi = lo, hi
 
     def curves(self, x):
-        """(N, D) inputs, NaN allowed -> (N, D) phi_i(x_i), 0 where x_i is unknown"""
+        """phi_i(x_i) for every row and input, 0 where the input is unknown"""
         known = ~torch.isnan(x)
         xc = torch.nan_to_num(x, nan=0.0).clamp(self.lo, self.hi - 1e-6)
         spl = (bspline_basis(xc, self.grid, self.k) * self.coef).sum(-1)
@@ -55,8 +53,7 @@ class AdditiveKAN(nn.Module):
 
 
 def symbolic_fit(x, y):
-    """best of a few simple shapes for y = a f(x) + c on the sampled curve; returns (name, a, c, R^2), preferring the
-    simpler shape when R^2 is within 0.01"""
+    """simplest shape f with y = a f(x) + c that is within 0.01 of the best R^2; returns name, a, c and R^2"""
     cands = [("x", x), ("x^2", x ** 2), ("x^3", x ** 3), ("sqrt(x)", np.sqrt(np.clip(x, 0, None))),
              ("exp(x)", np.exp(x)), ("|x|", np.abs(x)), ("max(x, 0)^2", np.clip(x, 0, None) ** 2)]
     best, sst = None, ((y - y.mean()) ** 2).sum() + 1e-12
