@@ -1,0 +1,17 @@
+trained_on,input,shape,factor,r2
+simulated,speed,x^2,2.4217,0.9960
+UAH,speed,x^3,4.9339,0.9864
+simulated,acceleration,sqrt(x),1.2921,0.9964
+UAH,acceleration,x,9.6865,0.9997
+simulated,gap,x^3,1.4966,0.9260
+UAH,gap,x^2,3.6111,0.9892
+simulated,headway,x^3,1.3750,0.4374
+UAH,headway,x^3,1.2415,0.7335
+simulated,lane offset,x,4.1869,0.9979
+UAH,lane offset,x,2.0910,0.9956
+simulated,time to collision,x,-2.8002,0.9999
+simulated,speed against the limit,x,1.7610,0.9979
+UAH,speed against the limit,sqrt(x),2.4815,0.9715
+simulated,speed against the traffic,x^2,1.3715,0.5751
+simulated,difference from a calm driver,x^3,3.9368,0.9479
+UAH,difference from a calm driver,x,0.5101,0.9953

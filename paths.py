@@ -1,21 +1,24 @@
-"""Central file locations, so every script reads and writes the same folders
-regardless of the working directory it is launched from."""
+"""File locations shared by every script."""
 import os
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
-# VIPP_DATA_DIR: another folder next to data/, used by scripts/reproduce.py so that a check never touches the stored results
-DATA_DIR = os.environ.get("VIPP_DATA_DIR") or os.path.join(ROOT, "data")
-LOG_DIR = os.path.join(DATA_DIR, "logs")
-FIG_DIR = os.path.join(ROOT, "results", "figures")
-SLIDES_DIR = os.path.join(ROOT, "docs", "slides")
-SUMO_DIR = os.path.join(ROOT, "env", "sumo_scenarios")
+DATA_DIR = os.environ.get("AGV_DATA_DIR") or os.path.join(ROOT, "data")
+RECORDINGS_DIR = os.environ.get("AGV_RECORDINGS_DIR") or os.path.join(DATA_DIR, "recordings")
+CLEAN_DIR = os.path.join(DATA_DIR, "clean")
+SIMULATION_DIR = os.path.join(DATA_DIR, "simulated")
 
-for _d in (DATA_DIR, LOG_DIR, FIG_DIR, SLIDES_DIR):
-    os.makedirs(_d, exist_ok=True)
+RESULT_DIR = os.environ.get("AGV_RESULT_DIR") or os.path.join(ROOT, "results")
+FIG_DIR = os.path.join(RESULT_DIR, "figures")
+AGENT_DIR = os.path.join(ROOT, "models", "agents")
 
 
-def sumo_binary_name(gui=False):
-    """Return the SUMO executable name for the current platform."""
-    name = "sumo-gui" if gui else "sumo"
-    return name + ".exe" if os.name == "nt" else name
+def result(name):
+    """path of a result table"""
+    os.makedirs(RESULT_DIR, exist_ok=True)
+    return os.path.join(RESULT_DIR, name)
+
+
+def clean_table(name):
+    """path of a cleaned table with one row per vehicle and second"""
+    return os.path.join(CLEAN_DIR, name + ".csv.gz")

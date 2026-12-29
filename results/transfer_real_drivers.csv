@@ -1,0 +1,4 @@
+score,simulated_cars,simulated_balanced_accuracy,uah_pieces,uah_auc,uah_balanced_accuracy
+transfer model,15835,0.9725,187,0.9040,0.8417
+plain index,15835,0.8901,187,0.9386,0.8531
+following time below 1 s alone,15835,0.9714,187,0.8300,0.7703

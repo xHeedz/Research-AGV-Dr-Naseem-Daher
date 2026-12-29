@@ -1,0 +1,148 @@
+place,model,balanced_accuracy,seconds,cars,aggressive_share,ground_truth
+"highway, light traffic",AI_opt,86.9186,91.7827,1201,0.1965,planted driver type
+"highway, light traffic",transfer,88.7459,91.7827,1201,0.1965,planted driver type
+"highway, light traffic",complete,88.8357,91.7827,1201,0.1965,planted driver type
+"highway, light traffic",agent,90.4531,36.2012,1201,0.1965,planted driver type
+"highway, light traffic",simple limit,90.7184,36.9392,1201,0.1965,planted driver type
+"highway, light traffic",fixed time,87.7235,36.9575,1201,0.1965,planted driver type
+"highway, light traffic","complete, one minute",90.8174,59.3447,1201,0.1965,planted driver type
+"highway, medium traffic",AI_opt,91.7471,100.1589,2442,0.1978,planted driver type
+"highway, medium traffic",transfer,96.2635,100.1589,2442,0.1978,planted driver type
+"highway, medium traffic",complete,96.6236,100.1589,2442,0.1978,planted driver type
+"highway, medium traffic",agent,93.9479,37.1627,2442,0.1978,planted driver type
+"highway, medium traffic",simple limit,93.6246,37.5635,2442,0.1978,planted driver type
+"highway, medium traffic",fixed time,89.0967,37.9378,2442,0.1978,planted driver type
+"highway, medium traffic","complete, one minute",94.2386,59.2305,2442,0.1978,planted driver type
+"highway, jam",AI_opt,95.3341,109.8479,4260,0.1974,planted driver type
+"highway, jam",transfer,98.9473,109.8479,4260,0.1974,planted driver type
+"highway, jam",complete,98.9464,109.8479,4260,0.1974,planted driver type
+"highway, jam",agent,96.3603,42.3505,4260,0.1974,planted driver type
+"highway, jam",simple limit,95.0197,42.3167,4260,0.1974,planted driver type
+"highway, jam",fixed time,94.9939,42.8120,4260,0.1974,planted driver type
+"highway, jam","complete, one minute",97.1139,58.9469,4260,0.1974,planted driver type
+merge,AI_opt,93.5832,105.7654,3027,0.1985,planted driver type
+merge,transfer,97.8651,105.7654,3027,0.1985,planted driver type
+merge,complete,98.4429,105.7654,3027,0.1985,planted driver type
+merge,agent,94.6798,32.6527,3027,0.1985,planted driver type
+merge,simple limit,94.5798,33.0010,3027,0.1985,planted driver type
+merge,fixed time,92.4124,31.9950,3027,0.1985,planted driver type
+merge,"complete, one minute",93.8210,59.2111,3027,0.1985,planted driver type
+roundabout,AI_opt,99.0985,67.0635,914,0.1969,planted driver type
+roundabout,transfer,99.5860,67.0635,914,0.1969,planted driver type
+roundabout,complete,100.0000,67.0635,914,0.1969,planted driver type
+roundabout,agent,99.9773,12.4934,914,0.1969,planted driver type
+roundabout,simple limit,99.9319,11.9628,914,0.1969,planted driver type
+roundabout,fixed time,99.9319,13.0000,914,0.1969,planted driver type
+roundabout,"complete, one minute",98.3651,58.5503,914,0.1969,planted driver type
+city,AI_opt,92.7496,65.9243,1163,0.2064,planted driver type
+city,transfer,98.9333,65.9243,1163,0.2064,planted driver type
+city,complete,99.7917,65.9243,1163,0.2064,planted driver type
+city,agent,99.8222,11.9232,1163,0.2064,planted driver type
+city,simple limit,99.6292,12.1625,1163,0.2064,planted driver type
+city,fixed time,99.7375,12.0000,1163,0.2064,planted driver type
+city,"complete, one minute",99.9458,58.8409,1163,0.2064,planted driver type
+bad weather,AI_opt,89.5953,113.7153,2522,0.1979,planted driver type
+bad weather,transfer,96.0261,113.7153,2522,0.1979,planted driver type
+bad weather,complete,96.5023,113.7153,2522,0.1979,planted driver type
+bad weather,agent,88.6529,28.5884,2522,0.1979,planted driver type
+bad weather,simple limit,88.8050,28.7391,2522,0.1979,planted driver type
+bad weather,fixed time,87.3127,29.0000,2522,0.1979,planted driver type
+bad weather,"complete, one minute",88.2278,59.5297,2522,0.1979,planted driver type
+German autobahn,AI_opt,91.3584,113.2580,2674,0.1971,planted driver type
+German autobahn,transfer,95.4183,113.2580,2674,0.1971,planted driver type
+German autobahn,complete,95.6348,113.2580,2674,0.1971,planted driver type
+German autobahn,agent,92.8040,39.6136,2674,0.1971,planted driver type
+German autobahn,simple limit,93.2223,39.8530,2674,0.1971,planted driver type
+German autobahn,fixed time,90.6908,38.9708,2674,0.1971,planted driver type
+German autobahn,"complete, one minute",93.0075,59.5411,2674,0.1971,planted driver type
+Indian arterial,AI_opt,89.0568,115.5460,3454,0.1957,planted driver type
+Indian arterial,transfer,94.3759,115.5460,3454,0.1957,planted driver type
+Indian arterial,complete,95.3976,115.5460,3454,0.1957,planted driver type
+Indian arterial,agent,90.8782,25.2287,3454,0.1957,planted driver type
+Indian arterial,simple limit,91.0287,24.5223,3454,0.1957,planted driver type
+Indian arterial,fixed time,88.6976,25.0000,3454,0.1957,planted driver type
+Indian arterial,"complete, one minute",91.1989,59.5521,3454,0.1957,planted driver type
+Indian junction,AI_opt,88.0585,57.0527,683,0.1786,planted driver type
+Indian junction,transfer,89.0747,57.0527,683,0.1786,planted driver type
+Indian junction,complete,91.1779,57.0527,683,0.1786,planted driver type
+Indian junction,agent,93.1385,21.5105,683,0.1786,planted driver type
+Indian junction,simple limit,92.2467,21.6164,683,0.1786,planted driver type
+Indian junction,fixed time,90.9997,21.0000,683,0.1786,planted driver type
+Indian junction,"complete, one minute",91.0347,55.0849,683,0.1786,planted driver type
+Beirut style city,AI_opt,88.9817,44.8217,1739,0.3790,planted driver type
+Beirut style city,transfer,92.7368,44.8217,1739,0.3790,planted driver type
+Beirut style city,complete,92.6172,44.8217,1739,0.3790,planted driver type
+Beirut style city,agent,95.0725,14.7660,1739,0.3790,planted driver type
+Beirut style city,simple limit,95.0155,15.0403,1739,0.3790,planted driver type
+Beirut style city,fixed time,91.5151,15.0000,1739,0.3790,planted driver type
+Beirut style city,"complete, one minute",94.3455,43.6141,1739,0.3790,planted driver type
+UAH drivers,AI_opt,85.0183,111.9251,187,0.3743,instruction given to the driver
+UAH drivers,transfer,81.7399,111.9251,187,0.3743,instruction given to the driver
+UAH drivers,complete,85.0122,111.9251,187,0.3743,instruction given to the driver
+UAH drivers,agent,87.4868,33.8378,187,0.3743,instruction given to the driver
+UAH drivers,simple limit,86.3004,33.5989,187,0.3743,instruction given to the driver
+UAH drivers,fixed time,79.8779,32.1283,187,0.3743,instruction given to the driver
+UAH drivers,"complete, one minute",88.8645,59.4759,187,0.3743,instruction given to the driver
+highD,AI_opt,87.3630,7.0869,51699,0.1608,rule broken later
+highD,transfer,86.9186,7.0869,51699,0.1608,rule broken later
+highD,complete,92.1275,7.0869,51699,0.1608,rule broken later
+highD,agent,91.8419,6.8088,51699,0.1608,rule broken later
+highD,simple limit,91.8605,6.8455,51699,0.1608,rule broken later
+highD,fixed time,91.7622,6.7786,51699,0.1608,rule broken later
+highD,"complete, one minute",91.8844,7.0869,51699,0.1608,rule broken later
+exiD,AI_opt,84.8208,7.6410,33259,0.1270,rule broken later
+exiD,transfer,81.2228,7.6410,33259,0.1270,rule broken later
+exiD,complete,88.6293,7.6410,33259,0.1270,rule broken later
+exiD,agent,88.6091,7.5270,33259,0.1270,rule broken later
+exiD,simple limit,88.7263,7.5454,33259,0.1270,rule broken later
+exiD,fixed time,88.6004,7.5350,33259,0.1270,rule broken later
+exiD,"complete, one minute",88.6383,7.6410,33259,0.1270,rule broken later
+Lankershim,AI_opt,70.4823,14.4274,1074,0.0680,rule broken later
+Lankershim,transfer,68.7484,14.4274,1074,0.0680,rule broken later
+Lankershim,complete,70.8319,14.4274,1074,0.0680,rule broken later
+Lankershim,agent,69.3384,13.6400,1074,0.0680,rule broken later
+Lankershim,simple limit,70.3468,13.9227,1074,0.0680,rule broken later
+Lankershim,fixed time,71.0960,13.6927,1074,0.0680,rule broken later
+Lankershim,"complete, one minute",70.0115,14.4274,1074,0.0680,rule broken later
+Athens,AI_opt,75.9028,26.3294,1269,0.0859,rule broken later
+Athens,transfer,74.0280,26.3294,1269,0.0859,rule broken later
+Athens,complete,76.3924,26.3294,1269,0.0859,rule broken later
+Athens,agent,76.1389,21.5030,1269,0.0859,rule broken later
+Athens,simple limit,75.7889,21.9645,1269,0.0859,rule broken later
+Athens,fixed time,77.2236,21.7510,1269,0.0859,rule broken later
+Athens,"complete, one minute",76.0752,26.2490,1269,0.0859,rule broken later
+inD,AI_opt,86.5046,6.3362,1639,0.0177,rule broken later
+inD,transfer,88.5543,6.3362,1639,0.0177,rule broken later
+inD,complete,91.9244,6.3362,1639,0.0177,rule broken later
+inD,agent,89.5117,5.9479,1639,0.0177,rule broken later
+inD,simple limit,86.5346,5.9829,1639,0.0177,rule broken later
+inD,fixed time,86.7520,6.0012,1639,0.0177,rule broken later
+inD,"complete, one minute",88.3830,6.3362,1639,0.0177,rule broken later
+rounD,AI_opt,75.3103,7.2938,5276,0.0309,rule broken later
+rounD,transfer,76.1821,7.2938,5276,0.0309,rule broken later
+rounD,complete,77.9166,7.2938,5276,0.0309,rule broken later
+rounD,agent,80.1680,7.0544,5276,0.0309,rule broken later
+rounD,simple limit,80.3443,7.0834,5276,0.0309,rule broken later
+rounD,fixed time,78.1775,7.0660,5276,0.0309,rule broken later
+rounD,"complete, one minute",80.2821,7.2938,5276,0.0309,rule broken later
+Delhi and Noida,AI_opt,78.5346,8.6456,3925,0.1373,rule broken later
+Delhi and Noida,transfer,76.9599,8.6456,3925,0.1373,rule broken later
+Delhi and Noida,complete,80.3767,8.6456,3925,0.1373,rule broken later
+Delhi and Noida,agent,82.1412,7.6042,3925,0.1373,rule broken later
+Delhi and Noida,simple limit,81.8397,7.6675,3925,0.1373,rule broken later
+Delhi and Noida,fixed time,80.8704,7.7778,3925,0.1373,rule broken later
+Delhi and Noida,"complete, one minute",82.1222,8.6456,3925,0.1373,rule broken later
+"US 101, later minutes",AI_opt,77.2441,33.3915,5316,0.0578,rule broken later
+"US 101, later minutes",transfer,79.7196,33.3915,5316,0.0578,rule broken later
+"US 101, later minutes",complete,79.8819,33.3915,5316,0.0578,rule broken later
+"US 101, later minutes",agent,79.3869,27.3232,5316,0.0578,rule broken later
+"US 101, later minutes",simple limit,79.5883,26.1452,5316,0.0578,rule broken later
+"US 101, later minutes",fixed time,77.2719,20.7400,5316,0.0578,rule broken later
+"US 101, later minutes","complete, one minute",79.6813,33.3913,5316,0.0578,rule broken later
+"I 80, later minutes",AI_opt,75.7244,39.4026,3626,0.0273,rule broken later
+"I 80, later minutes",transfer,78.2016,39.4026,3626,0.0273,rule broken later
+"I 80, later minutes",complete,79.6176,39.4026,3626,0.0273,rule broken later
+"I 80, later minutes",agent,81.7719,31.0849,3626,0.0273,rule broken later
+"I 80, later minutes",simple limit,82.2598,32.4446,3626,0.0273,rule broken later
+"I 80, later minutes",fixed time,77.5318,26.6539,3626,0.0273,rule broken later
+"I 80, later minutes","complete, one minute",82.6089,38.5295,3626,0.0273,rule broken later

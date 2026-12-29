@@ -1,20 +1,12 @@
 """
-pNEUMA loader (drone swarm over downtown Athens, 25 Hz; Barmpounakis and Geroliminis 2020,
-data source: pNEUMA, open-traffic.epfl.ch, DOI 10.5281/zenodo.10491409, CC BY-NC 4.0).
+pNEUMA: drone recordings of the centre of Athens, 25 Hz (Barmpounakis and Geroliminis 2020, CC BY-NC 4.0).
 
-File format (semicolon separated, one row per vehicle):
-    track_id; type; traveled_d; avg_speed; then repeated (lat; lon; speed km/h; lon_acc; lat_acc; time s)
+One line per vehicle, separated by semicolons: track_id; type; traveled_d; avg_speed; then lat; lon; speed (km/h);
+lon_acc; lat_acc; time (s) again and again.
 
-Returns the per second table of datasets/uah.py (t, speed_kmh, accel, gap_m, wave_m) plus vehicle_id,
-type and local density. How each input is measured here:
-    speed   pNEUMA speed sampled once per second, 3 s mean (UAH way); accel = its derivative
-    gap     no lanes or leaders in the data: nearest vehicle ahead whose centre is within +-1.6 m
-            laterally of the heading line and whose heading is within 30 deg, centre distance minus
-            half of both lengths (length by vehicle type); none within 100 m = 0 (no car ahead)
-    wave    NOT measurable without a lane map: set to 0, so pNEUMA scores use three terms
-    density vehicles (any type) within 50 m of the vehicle at that second
-Motorcycles are kept as possible leaders but not scored (they filter between lanes, so a lane cone
-gap is meaningless for them).
+The data hold neither lanes nor the vehicle ahead. The gap is therefore measured to the nearest vehicle ahead within 100 m
+whose centre lies at most 1.6 m beside the own heading line and whose heading differs by at most 30 degrees. Motorcycles
+can be the vehicle ahead but are not scored.
 """
 import numpy as np
 import pandas as pd
@@ -25,7 +17,7 @@ EARTH_R = 6371000.0
 
 
 def read_raw(path):
-    """Long table at 25 Hz: vehicle_id, type, t, x, y (m, local), speed_kmh, lon_acc, lat_acc."""
+    """one row per vehicle and frame, positions in metres"""
     rows = []
     with open(path) as f:
         next(f)
@@ -45,21 +37,20 @@ def read_raw(path):
 
 
 def per_second(raw, cone_lat_m=1.6, heading_tol_deg=30.0, lookahead_m=100.0, density_r_m=50.0):
-    """Per second table for every vehicle (see module docstring)."""
+    """one row per vehicle and second, with the number of vehicles within 50 m"""
     d = raw[np.isclose(raw["t"] % 1.0, 0.0, atol=0.021) | np.isclose(raw["t"] % 1.0, 1.0, atol=0.021)].copy()
     d["t"] = np.round(d["t"])
     d = d.drop_duplicates(["vehicle_id", "t"]).sort_values(["vehicle_id", "t"])
     g = d.groupby("vehicle_id", sort=False)
     d["v_s"] = g["speed_kmh"].transform(lambda s: s.rolling(3, center=True, min_periods=1).mean()) / 3.6
 
-    # per vehicle derivative by position (groupby.apply returns a DataFrame when all groups have equal length)
     acc = np.zeros(len(d))
     tt_all, vv_all = d["t"].to_numpy(), d["v_s"].to_numpy()
     for ix in d.groupby("vehicle_id", sort=False).indices.values():
         if len(ix) > 2:
             acc[ix] = np.gradient(vv_all[ix], tt_all[ix])
     d["accel"] = np.clip(acc, -9.0, 9.0)
-    # heading from the displacement over +-1 s (kept from the last move when nearly stopped)
+    # heading from the movement over 2 s; a vehicle at rest keeps its last heading
     dx = g["x"].shift(-1) - g["x"].shift(1)
     dy = g["y"].shift(-1) - g["y"].shift(1)
     head = np.arctan2(dy, dx).where(np.hypot(dx, dy) > 0.5)
@@ -73,7 +64,7 @@ def per_second(raw, cone_lat_m=1.6, heading_tol_deg=30.0, lookahead_m=100.0, den
         sub = d.iloc[rows]
         x, y, h, L = (sub[c].to_numpy() for c in ("x", "y", "heading", "length"))
         ok = np.isfinite(h)
-        DX, DY = x[None, :] - x[:, None], y[None, :] - y[:, None]            # j relative to i
+        DX, DY = x[None, :] - x[:, None], y[None, :] - y[:, None]
         lon = DX * np.cos(h)[:, None] + DY * np.sin(h)[:, None]
         lat = -DX * np.sin(h)[:, None] + DY * np.cos(h)[:, None]
         dh = np.abs((h[None, :] - h[:, None] + np.pi) % (2 * np.pi) - np.pi)

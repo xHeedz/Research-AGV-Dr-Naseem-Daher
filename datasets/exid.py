@@ -1,20 +1,8 @@
 """
-exiD loader (drone recordings of German motorway entries and exits, 25 Hz; Moers et al., IV 2022, levelXdata,
-research-only licence, data not redistributed).
+exiD: drone recordings of German motorway entries and exits, 25 Hz (Moers et al., IV 2022; levelXdata licence).
 
-Files per recording XX (00 to 92):
-    XX_recordingMeta.csv   frameRate, speedLimit (m/s), locationId
-    XX_tracksMeta.csv      trackId, class (car, van, truck, ... and VRUs), width, length
-    XX_tracks.csv          frame, trackId, xCenter, yCenter, length, lonVelocity, lonAcceleration,
-                           latLaneCenterOffset, laneChange, leadId (-1 = none), leadDHW
-
-Per second table of datasets/uah.py (t, speed_kmh, accel, gap_m, wave_m) plus vehicle_id, class, location,
-speed limit, lane change flag. How each input is measured here:
-    speed   |lonVelocity| at each whole second, 3 s mean (UAH way); accel = its derivative
-            (exiD's own lonAcceleration kept as accel_exid for comparison)
-    gap     leadDHW when a leader exists (leadId >= 0), else 0 (no car ahead)
-    wave    |latLaneCenterOffset|, offset of the vehicle centre from the centre of its lane
-Only motor vehicles with a car following gap are scored: car, van, truck, bus.
+Files of recording XX: XX_recordingMeta.csv, XX_tracksMeta.csv and XX_tracks.csv. The gap is the distance to the vehicle
+ahead given in the file, the lane offset the distance of the vehicle centre from the lane centre.
 """
 import glob
 import os
@@ -23,8 +11,7 @@ import numpy as np
 import pandas as pd
 
 SCORED = ("car", "van", "truck", "bus", "truck_bus")
-COLS = ["frame", "trackId", "xCenter", "yCenter", "length", "lonVelocity", "lonAcceleration", "latLaneCenterOffset",
-        "laneChange", "leadId", "leadDHW"]
+COLS = ["frame", "trackId", "lonVelocity", "latLaneCenterOffset", "leadId", "leadDHW"]
 
 
 def recordings(root):
@@ -39,7 +26,7 @@ def read_recording(root, rec):
 
 
 def per_second(root, rec):
-    """Per second table for every scored vehicle of one recording."""
+    """one row per scored vehicle and second of one recording"""
     meta, tmeta, tr = read_recording(root, rec)
     fps = int(round(float(meta["frameRate"])))
     tr = tr.merge(tmeta, on="trackId")
@@ -54,8 +41,8 @@ def per_second(root, rec):
         frames.append(pd.DataFrame({
             "t": t, "vehicle_id": f"{rec}_{vid}", "speed_kmh": v * 3.6, "accel": accel,
             "gap_m": np.where(lead, g["leadDHW"].to_numpy(float), 0.0),
-            "wave_m": np.abs(g["latLaneCenterOffset"].to_numpy(float)), "lane_change": g["laneChange"].to_numpy(),
-            "accel_exid": g["lonAcceleration"].to_numpy(float), "class": g["class"].iloc[0], "recording": rec,
-            "location": int(meta["locationId"]), "speed_limit_kmh": limit * 3.6 if limit > 0 else np.nan,
+            "wave_m": np.abs(g["latLaneCenterOffset"].to_numpy(float)),
+            "class": g["class"].iloc[0], "recording": rec,
+            "speed_limit_kmh": limit * 3.6 if limit > 0 else np.nan,
             "label": "unlabelled"}))
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()

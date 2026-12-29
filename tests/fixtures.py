@@ -1,8 +1,4 @@
-"""
-Synthetic stand-ins for UAH-DriveSet and NGSIM, written in the real file
-formats. They exist only to test that the loaders and scripts run end to end;
-numbers produced from them say nothing about real drivers.
-"""
+"""Invented recordings in the file formats of the UAH DriveSet and NGSIM, to test the loaders."""
 import os
 
 import numpy as np
@@ -29,7 +25,7 @@ def make_uah(root, seconds=240, seed=0):
                 os.makedirs(p, exist_ok=True)
                 t = np.arange(seconds, dtype=float)
                 v = np.clip(v0 + dv + drv + np.cumsum(rng.normal(0, acc * 3.6, seconds)) * 0.3, 5, 200)
-                gps = np.column_stack([t, v, 40.5 + t * 1e-5, -3.3 + t * 1e-5, 600 + 0 * t, 3 + 0 * t, 5 + 0 * t,
+                gps = np.column_stack([t, v, t * 1e-5, t * 1e-5, 600 + 0 * t, 3 + 0 * t, 5 + 0 * t,
                                        90 + 0 * t, 0 * t, 1 + 0 * t, 0 * t, 0 * t])
                 np.savetxt(os.path.join(p, "RAW_GPS.txt"), gps, fmt="%.4f")
                 tl = np.arange(0, seconds, 0.2)

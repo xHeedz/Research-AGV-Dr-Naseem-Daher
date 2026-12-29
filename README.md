@@ -1,179 +1,85 @@
-# Research AGV, Dr. Naseem Daher: driver aggressiveness index
+# An Explainable Driver Aggressiveness Index Adapted across Roads and Countries
 
-VIPP 201A (spring 2026) and VIPP 301A (fall 2026) undergraduate research project, American University of Beirut.
-Supervisor: Dr. Naseem Daher. Author: Hadi Al Shmaissani.
+Code of the paper by Hadi Shmaissani and Dr. Naseem Daher, Department of Electrical and Computer Engineering, American University of Beirut.
 
-## fall 2026: final index and agent
+The project scores how aggressively a person drives, from signals that a camera or a drone can measure. The score stays a sum that can be read term by term:
 
 ```
-AI = 100 * (0.35 * speed^2 + 0.15 * |accel| + 0.40 * closeness^2 + 0.10 * lane offset)
+AI = 100 (0.35 v² + 0.15 a + 0.40 g² + 0.10 l)
 ```
 
-Each term lies between 0 and 1, and a signal that was not seen is left out. Code: `model/final_index.py`. Full account: `docs/reports/final_report_fall2026.pdf`. How to repeat every number: `docs/reproduce.md`.
+| Term | Signal | Reaches 1 at |
+|---|---|---|
+| v | speed | 150 km/h |
+| a | magnitude of the acceleration | 5 m/s² |
+| g² | closeness to the vehicle ahead, half in metres and half in seconds | contact (0 from 50 m or 3 s on) |
+| l | offset from the lane centre | 1.5 m |
 
-Balanced accuracy on real drivers of UAH-DriveSet that the model has never seen:
+A term that was not measured is left out and the other weights are rescaled.
 
-| model | watched | balanced accuracy | script |
+## Models
+
+| Model | Purpose | Code |
+|---|---|---|
+| Index | the formula above | `model/final_index.py` |
+| Optimised index | the four terms, a memory and four cues, for one known place | `model/ai_opt.py` |
+| Transfer model | seven inputs measured against the local traffic | `model/transfer.py` |
+| Complete model | 22 inputs measured against the local traffic | `complete_model/` |
+| Agent | reads the complete model and decides when enough has been seen (PPO) | `complete_model/agent.py` |
+
+## Main results
+
+Balanced accuracy (BA) is the mean of the shares of aggressive and of other drivers that are labelled correctly. Always giving the same answer yields 50%. The meaning of "aggressive" depends on the ground truth, which is stated for every result.
+
+**Six real drivers of the UAH DriveSet, each one unseen. Ground truth: the instruction given to the driver.**
+
+| Method | BA (%) |
+|---|---|
+| Index | 81.9 |
+| Optimised index | 89.9 |
+| DriveSafe application, last minute | 89.1 |
+
+**The two final models.** The time is the mean time a driver is watched before the label.
+
+| Place | Ground truth | Complete model | Agent |
 |---|---|---|---|
-| plain formula, no agent | 60 s | 81.9% | `scripts/ai_opt_robust.py` |
-| AI_opt (formula, 5 min memory, 4 cues), no agent | 60 s and memory | 89.9% | `scripts/ai_opt_robust.py` |
-| final PPO agent reading AI_opt, answers after 5 to 60 s | 23 s on average | 88.1% | `scripts/ppo_ai_opt.py` |
+| Eleven simulated roads, new drivers | planted driver type | 95.8% after 90 s | 94.2% after 27 s |
+| UAH drivers | instruction given to the driver | 85.0% after 112 s | 87.5% after 34 s |
+| Motorways (highD) | rule broken later | 92.1% after 7.1 s | 91.8% after 6.8 s |
+| Motorway ramps (exiD) | rule broken later | 88.6% after 7.6 s | 88.6% after 7.5 s |
+| Intersections (inD) | rule broken later | 91.9% after 6.3 s | 89.5% after 5.9 s |
+| Roundabouts (rounD) | rule broken later | 77.9% after 7.3 s | 80.2% after 7.1 s |
+| Delhi and Noida | rule broken later | 80.4% after 8.6 s | 82.1% after 7.6 s |
+| US 101 and I 80, later minutes | rule broken later | 79.7% after 36 s | 80.6% after 29 s |
+| Unseen intersection (Braunschweig) | rule broken later | 87.0% after 8.2 s | 87.4% after 7.8 s |
 
-The recordings are licensed and not included. The sections below describe the spring version.
+*Rule broken later*: a car is judged on the first half of its track. The answer is whether, for at least half of the second half, its headway is below 0.9 s or its speed at least 20% above the limit. This is an observable violation and not a label of the driver. A simple limit on the probability of the complete model is about as accurate as the agent.
 
-A closed-form Aggressiveness Index (AI) scores a driver from four kinematic signals: speed, acceleration, proximity to the lead vehicle, and lateral waviness. The index is used to label NPC traffic in SUMO highway and intersection scenarios and as a reward signal for reinforcement learning agents trained in highway-env and SUMO.
+## Reproducing the results
 
-## spring 2026: the first index
-
-Each signal is normalized to [0, 1]:
-
-- speed: v / 150 km/h
-- acceleration: |a| / 5 m/s^2
-- proximity: 1 - d / 50 m when the lead vehicle is within 50 m, otherwise 0
-- waviness: |lateral drift| / 1.5 m
-
-```
-AI = min(100, 100 * (w_s * n_speed^2 + w_a * n_accel + w_p * n_prox^2 + w_w * n_wave))
-```
-
-Scores below 35 are labeled conservative, 35 up to 70 normal, and 70 or above aggressive. The implementation lives in `model/aggressiveness_model.py`.
-
-## validation
-
-Accuracy is measured by scoring every vehicle twice. `GroundTruthAssessor` reads simulation internals directly. `AgentAssessor` sees only the observation vector with sensor noise added, and never reads the ground truth. The two paths stay separate so agreement between them means something, and category agreement is reported per scenario at the end of each run. Both live in `model/aggressiveness_core.py`, with the SUMO equivalents in `scripts/sumo_runner.py`.
-
-## repository layout
+The repository holds the code, the trained agents and all summary tables. The recordings are not included, because their licences do not allow it. [docs/datasets.md](docs/datasets.md) links every dataset. Some of them require an access request.
 
 ```
-model/                  closed-form AI, dynamic weight agent, two-track assessors, noise models, shockwave factor
-agent/                  score bucket labeler (spring "Q-learner", label counting, not RL) and the shared reward function
-env/scenarios/          highway, urban and weather RL scenarios in highway-env
-env/sumo_scenarios/     SUMO networks and routes for the highway and intersection scenarios
-datasets/               loaders for UAH-DriveSet and NGSIM
-scripts/                entry points: SUMO agents, validation runner, real-data training, experiments, plots
-scripts/highway_env/    PyTorch policy agents trained in highway-env
-experiments/            dynamic weight agent experiments on synthetic telemetry
-legacy/                 phase 1 scripts kept for reference
-data/                   telemetry, NPC aggressiveness datasets, training histories, run logs
-results/figures/        plots and charts
-results/videos/         simulation and dashboard recordings
-docs/                   final and progress reports, weekly and monthly reports, research notebook, bibliography, slides
-paths.py                shared folder locations used by every script
-what_was_missing/       components the reports describe but the project files lack, recreated in September 2026
-```
-
-All scripts resolve paths through `paths.py`, so they can be launched from any working directory.
-
-`what_was_missing/` is self-contained, with its own tests and requirements. Nothing in it is original project code, and nothing in it produced any result in `docs/`; its README lists what each file recreates, what was verified, and what could not be recreated.
-
-## setup
-
-Python 3.9.6 (the version behind every stored result). How to repeat the results: `docs/reproduce.md`.
-
-```
+python3.9 -m venv .venv
+. .venv/bin/activate
 pip install -r requirements.txt
+pytest                                 # tests on small invented data, about one minute
+python scripts/figures.py              # Figures 1 and 2, no data needed
 ```
 
-The fall scripts use SUMO 1.27.1 from `requirements.txt` and find it by themselves. The spring scripts need SUMO installed (tested with 1.26) and the `SUMO_HOME` environment variable pointing to the installation folder, since TraCI is loaded from `$SUMO_HOME/tools`.
+[docs/reproduce.md](docs/reproduce.md) names the script and the result table behind every table, figure and number of the paper. Training the agent again may give slightly different numbers. The agents used in the paper are therefore stored in `models/agents/`.
 
-## one command for everything
+## Folders
 
-`main.py` runs the whole real-data pipeline in order and prints each command before running it:
+| Folder | Content |
+|---|---|
+| `datasets/` | loaders of the recordings and the cleaning rules |
+| `model/` | the index, the optimised index, the transfer model and the measures |
+| `complete_model/` | the complete model and the agent |
+| `scripts/` | one script for every step and every result |
+| `models/agents/` | trained agents: `all` for every road, `D1` to `D6` without that UAH driver, three random seeds each |
+| `results/` | summary tables and figures |
+| `tests/` | tests with values worked out by hand |
+| `docs/` | datasets, reproduction guide and the course report of fall 2026 |
 
-```
-python main.py                   # check, test, train, noise, sample, score, replay
-python main.py --only train      # one stage
-python main.py --skip replay     # everything except the SUMO window
-python main.py --experiments     # also re-run the synthetic SUMO experiments
-```
-
-It expects the data next to the repository, in a folder named `28:9:2026` (see the top of `main.py`), and sets `SUMO_HOME` by itself when SUMO was installed with `pip install eclipse-sumo`.
-
-## real data
-
-UAH-DriveSet (labeled normal, aggressive and drowsy trips) trains the dynamic weight agent; NGSIM (unlabeled US freeway and arterial trajectories) is scored and replayed in SUMO. Neither dataset is stored in the repository.
-
-```
-python scripts/train_uah.py --root /path/to/UAH-DRIVESET-v1                         # train the agent, test it on unseen drivers
-python scripts/score_ngsim.py --file /path/to/ngsim.csv --location us-101 --minutes 5 # index and shockwave factor for every real vehicle
-python scripts/noise_uah.py --root /path/to/UAH-DRIVESET-v1                          # re-test the agent on unseen drivers through noisy sensors
-python scripts/ngsim_replay_sumo.py --file /path/to/ngsim.csv --location us-101 --minutes 2 --gui --ellipses
-```
-
-With `--ellipses` every vehicle in the replay is drawn as its body ellipse and a see-through influence ellipse that stretches forward with speed and grows with its Aggressiveness Index, coloured green, yellow or red, plus a purple ring while it disturbs the traffic behind it (`model/ellipses.py`). `score_ngsim.py` also reports how many vehicles keep their category when the signals pass through each kind of sensor noise.
-
-Two adjustments make the UAH-trained agent comparable on NGSIM. Acceleration for the index is measured the way UAH measures it, from speed once per second (`accel_1hz` in `datasets/ngsim.py`); twice-differentiated video positions give accelerations several times larger. And dense stop-and-go traffic makes every vehicle brake and follow closely, so vehicles are also scored relative to the traffic within 100 m (`model/context.py`): a vehicle that moves like the jam around it scores like a normal UAH driver. The replay colours by this context score by default; `--color-by absolute` shows the index alone and `--color-by rank` (display only) colours the top and bottom 10 percent at each moment.
-
-`model/dynamic_weight_agent.py` holds the DynamicWeightAgent: one set of index weights per environment (highway, urban, weather), learned through a softmax. It was first trained on generated telemetry (`experiments/weight_agent/train_strict.py`). It now also learns an aggressive threshold per environment and trains on real drivers: UAH motorway trips train its highway weights, secondary-road trips its urban weights. Once `data/dynamic_weight_agent.json` exists, `score_ngsim.py` uses it.
-
-## noise and shockwaves
-
-`model/noise.py` provides nine sensor error types (gaussian, bias, drift, colored, multiplicative, spikes, quantization, dropout, delay) that can be stacked per signal and passed to `SumoAgentAssessor(noise=...)`. Without that argument the original Gaussian noise is used.
-
-`model/shockwave.py` computes a shockwave factor per driver: how much braking and slowdown appears in the traffic behind it, minus what its own leader was already doing. It applies to aggressive and conservative drivers alike and works on SUMO telemetry and NGSIM trajectories.
-
-```
-python scripts/noise_robustness.py        # agreement with ground truth for every noise type and severity
-python scripts/shockwave_experiment.py    # 0 to 30 percent aggressive or conservative drivers at a lane drop
-```
-
-## running
-
-SUMO
-
-```
-python scripts/build_networks.py                 # compile .nod/.edg into .net.xml (needs netconvert)
-python scripts/sumo_highway_agent.py --no-gui    # 200-epoch highway agent, logs NPC aggressiveness
-python scripts/sumo_urban_agent.py --no-gui      # 200-epoch intersection agent
-python scripts/collect_data.py                   # 5-epoch headless collection with full hand-calculation log
-python scripts/build_validation_ppt.py           # rebuild docs/slides/aggressiveness_validation.pptx
-python scripts/sumo_runner.py                    # ground truth vs agent assessor, all three scenarios
-```
-
-`sumo_runner.py` generates its own networks, routes and configs under `env/sumo_scenarios/validation/`, so it needs netconvert but not `build_networks.py`.
-
-Omitting `--no-gui` opens sumo-gui.
-
-highway-env
-
-```
-python scripts/simulator.py                      # demo run, writes data/demo_data.csv
-python agent/score_bucket_labeler.py             # label counts per score bucket on data/demo_data.csv
-python env/scenarios/highway_scenario.py         # policy training with noisy assessment and accuracy report
-python env/scenarios/urban_scenario.py
-python env/scenarios/weather_scenario.py         # wet or icy roads, elevated sensor noise
-python scripts/highway_env/rl_agent_baseline.py
-python scripts/highway_env/rl_agent_tuned.py     # exploration decay, entropy bonus, tanh state scaling
-python scripts/highway_env/urban_agent.py
-```
-
-plots
-
-```
-python scripts/plot_demo_results.py
-python scripts/plot_training_dashboard.py
-python scripts/brain_visualizer.py               # interactive network visualization
-```
-
-## documents
-
-reports
-
-- [final report, spring 2026](docs/reports/final_report_spring2026.pdf)
-- [addendum on hyperparameter justification](docs/reports/addendum_hyperparameter_fixes.md) ([pdf](docs/reports/addendum_hyperparameter_fixes.pdf))
-- [speaker script for the final presentation](docs/reports/speaker_script_spring2026.md) ([pdf](docs/reports/speaker_script_spring2026.pdf))
-- [milestone 1 progress report](docs/reports/milestone1_progress_report.pdf)
-- [final 4-day report, Apr 28 to May 1](docs/reports/final_4_day_report_apr28_may01.md)
-- [weekly reports](docs/reports/weekly) and [monthly reports](docs/reports/monthly)
-- [research notebook](docs/research_notebook)
-- [annotated bibliography](docs/bibliography)
-- [submission index for the spring term](docs/submission_index.md)
-
-slides
-
-- [final presentation, spring 2026](docs/slides/final_presentation_spring2026.pdf) ([pptx](docs/slides/final_presentation_spring2026.pptx))
-- [project recap, september 2026](docs/slides/project_recap_september2026.pdf) ([keynote](docs/slides/project_recap_september2026.key))
-- [milestone 1 presentation](docs/slides/milestone1_presentation.pdf)
-- [aggressiveness validation deck](docs/slides/aggressiveness_validation.pptx), generated by `scripts/build_validation_ppt.py`
-
-The PDF copies of the presentation and the recap are LibreOffice exports of the source files next to them.
+The course report in `docs/reports/` describes an earlier version of the project. Its code is kept in the branch `final-report-and-sumo-data`.

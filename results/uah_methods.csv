@@ -1,0 +1,6 @@
+method,balanced_accuracy,low,high,auc,auc_low,auc_high
+AI_opt,0.8989,0.8469,0.9471,0.9638,0.9246,0.9907
+AI_opt without memory,0.8804,0.8155,0.9360,0.9500,0.9063,0.9816
+plain index,0.8185,0.7572,0.8810,0.9021,0.8505,0.9479
+"DriveSafe, last minute",0.8911,0.8577,0.9223,0.9424,0.9088,0.9699
+"DriveSafe, trip so far",0.9706,0.9335,0.9950,0.9924,0.9805,1.0000

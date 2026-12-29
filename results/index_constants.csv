@@ -1,0 +1,101 @@
+constant,model,value,used,balanced_accuracy,auc
+speed scale,index,100,False,0.7119,0.7825
+speed scale,index,120,False,0.7939,0.8652
+speed scale,index,130,False,0.8074,0.8853
+speed scale,index,150,True,0.8185,0.9021
+speed scale,index,180,False,0.8154,0.8988
+speed scale,index,limit,False,0.7541,0.8429
+speed scale,AI_opt,100,False,0.8784,0.9464
+speed scale,AI_opt,120,False,0.8961,0.9591
+speed scale,AI_opt,130,False,0.8997,0.9624
+speed scale,AI_opt,150,True,0.8989,0.9638
+speed scale,AI_opt,180,False,0.8950,0.9631
+speed scale,AI_opt,limit,False,0.8945,0.9518
+speed power,index,1,False,0.7878,0.8703
+speed power,index,2,True,0.8185,0.9021
+speed power,index,3,False,0.8274,0.9115
+speed power,index,4,False,0.8286,0.9132
+speed power,AI_opt,1,False,0.8918,0.9596
+speed power,AI_opt,2,True,0.8989,0.9638
+speed power,AI_opt,3,False,0.9046,0.9652
+speed power,AI_opt,4,False,0.9071,0.9661
+acceleration scale,index,2,False,0.8266,0.9108
+acceleration scale,index,3.4,False,0.8223,0.9051
+acceleration scale,index,5,True,0.8185,0.9021
+acceleration scale,index,8,False,0.8160,0.8998
+acceleration scale,AI_opt,2,False,0.9044,0.9649
+acceleration scale,AI_opt,3.4,False,0.9021,0.9643
+acceleration scale,AI_opt,5,True,0.8989,0.9638
+acceleration scale,AI_opt,8,False,0.8966,0.9635
+acceleration power,index,0.5,False,0.8244,0.9063
+acceleration power,index,1,True,0.8185,0.9021
+acceleration power,index,2,False,0.8169,0.8969
+acceleration power,AI_opt,0.5,False,0.8969,0.9628
+acceleration power,AI_opt,1,True,0.8989,0.9638
+acceleration power,AI_opt,2,False,0.8969,0.9553
+gap scale,index,30,False,0.8152,0.8952
+gap scale,index,50,True,0.8185,0.9021
+gap scale,index,75,False,0.8144,0.8974
+gap scale,index,100,False,0.8034,0.8914
+gap scale,AI_opt,30,False,0.9055,0.9658
+gap scale,AI_opt,50,True,0.8989,0.9638
+gap scale,AI_opt,75,False,0.8956,0.9605
+gap scale,AI_opt,100,False,0.8926,0.9585
+headway scale,index,2,False,0.8208,0.8978
+headway scale,index,3,True,0.8185,0.9021
+headway scale,index,4,False,0.8168,0.9030
+headway scale,index,6,False,0.8127,0.9018
+headway scale,AI_opt,2,False,0.9109,0.9670
+headway scale,AI_opt,3,True,0.8989,0.9638
+headway scale,AI_opt,4,False,0.8982,0.9619
+headway scale,AI_opt,6,False,0.8988,0.9606
+alpha,index,0,False,0.8027,0.8901
+alpha,index,0.25,False,0.8078,0.8973
+alpha,index,0.5,True,0.8185,0.9021
+alpha,index,0.75,False,0.8314,0.9044
+alpha,index,1,False,0.8403,0.9047
+alpha,AI_opt,0,False,0.8937,0.9595
+alpha,AI_opt,0.25,False,0.8977,0.9616
+alpha,AI_opt,0.5,True,0.8989,0.9638
+alpha,AI_opt,0.75,False,0.9043,0.9663
+alpha,AI_opt,1,False,0.9121,0.9681
+lane scale,index,0.6,False,0.8244,0.8995
+lane scale,index,0.85,False,0.8259,0.9017
+lane scale,index,1.0,False,0.8239,0.9021
+lane scale,index,1.5,True,0.8185,0.9021
+lane scale,index,2.0,False,0.8195,0.9020
+lane scale,AI_opt,0.6,False,0.8968,0.9616
+lane scale,AI_opt,0.85,False,0.8972,0.9628
+lane scale,AI_opt,1.0,False,0.8978,0.9632
+lane scale,AI_opt,1.5,True,0.8989,0.9638
+lane scale,AI_opt,2.0,False,0.9008,0.9641
+over the limit,AI_opt,0.0,False,0.8969,0.9627
+over the limit,AI_opt,0.05,False,0.9062,0.9647
+over the limit,AI_opt,0.1,False,0.9083,0.9672
+over the limit,AI_opt,0.15,True,0.8989,0.9638
+over the limit,AI_opt,0.2,False,0.8982,0.9639
+over the limit,AI_opt,0.3,False,0.9040,0.9676
+short headway,AI_opt,0.4,False,0.8982,0.9619
+short headway,AI_opt,0.5,True,0.8989,0.9638
+short headway,AI_opt,0.54,False,0.8958,0.9623
+short headway,AI_opt,0.7,False,0.8944,0.9576
+short headway,AI_opt,0.9,False,0.8914,0.9566
+short headway,AI_opt,1.0,False,0.8872,0.9568
+hard brake,AI_opt,0.1,False,0.9027,0.9643
+hard brake,AI_opt,0.15,False,0.8989,0.9639
+hard brake,AI_opt,0.19,True,0.8989,0.9638
+hard brake,AI_opt,0.25,False,0.8993,0.9638
+hard brake,AI_opt,0.3,False,0.8993,0.9638
+hard brake,AI_opt,0.35,False,0.8993,0.9638
+hard acceleration,AI_opt,0.08,False,0.9012,0.9649
+hard acceleration,AI_opt,0.12,True,0.8989,0.9638
+hard acceleration,AI_opt,0.2,False,0.9036,0.9649
+hard acceleration,AI_opt,0.3,False,0.9023,0.9650
+memory,AI_opt,60,False,0.8890,0.9533
+memory,AI_opt,150,False,0.8976,0.9606
+memory,AI_opt,300,True,0.8989,0.9638
+memory,AI_opt,600,False,0.9020,0.9653
+memory,AI_opt,1200,False,0.9052,0.9658
+penalty,AI_opt,0.001,False,0.9062,0.9619
+penalty,AI_opt,0.01,True,0.8989,0.9638
+penalty,AI_opt,0.1,False,0.8995,0.9653

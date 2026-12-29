@@ -1,14 +1,14 @@
 """
-Fails when git holds a table that must not be published (docs/reproduce.md section 6).
+Fails when git holds a table that must not be published. The licences of the recordings do not allow it.
 
     python scripts/check_unpublished_data.py            # tracked files and the history of HEAD
     python scripts/check_unpublished_data.py --all      # tracked files and the history of every branch and tag
 
-Rules: every table and folder under data/ in .gitignore (the .zip lines there are trained agents, not tables), plus
-the tables removed from the history in December 2026, which stay blocked even if a line of .gitignore is lost.
-A file name is recognised in any folder, compressed or not.
-A table saved under a new name is not recognised: the check reads names, not contents.
-Only the standard library is used. Exit code 0: clean, 1: a blocked table was found, 2: the check could not run.
+No file of the folder data/ may be tracked. The tables and folders listed below may not appear in the history either; a
+table is recognised by its name in any folder, compressed or not. Its contents are not read, so a table under a new name
+is not recognised.
+
+Exit code 0: clean, 1: a blocked table was found, 2: the check could not run.
 """
 import argparse
 import os
@@ -17,9 +17,14 @@ import sys
 from fnmatch import fnmatchcase
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-REMOVED = ["data/uah_windows.csv", "data/smoothing_windows.csv", "data/drivesafe_windows.csv",
-           "data/drivesafe_windows_fixed.csv", "data/drivesafe_windows_memory.csv", "data/drivedna_windows.csv.gz",
-           "data/unlabelled_windows.csv.gz", "data/drivesafe_trips.csv", "data/labeling_rl_episodes_*.csv.gz"]
+FOLDERS = ["data/clean/", "data/recordings/", "data/simulated/", "data/clips/", "data/sumo_continuous/", "data/sumo_neighbours/",
+           "data/sumo_planted/", "data/sumo_planted_de/", "data/sumo_planted_equal/", "data/sumo_planted_fresh/",
+           "data/sumo_planted_in/", "data/sumo_planted_lb/"]
+TABLES = ["uah_windows.csv", "smoothing_windows.csv", "smoothing_windows_planted.csv", "drivesafe_windows.csv",
+          "drivesafe_windows_fixed.csv", "drivesafe_windows_memory.csv", "drivesafe_trips.csv", "drivedna_windows.csv",
+          "german_windows.csv", "unlabelled_windows.csv", "signal_study_windows.csv", "state_vector_windows.csv",
+          "labeling_rl_episodes_*.csv", "ppo_*_cars.csv", "ppo_*_episodes.csv", "gaussian_traces.csv",
+          "ai_opt_states_examples.csv", "human_labels_argoverse_cars.csv", "human_ratings_i80.csv", "ahead_*.csv"]
 PACKED = (".gz", ".zip", ".bz2", ".xz")
 
 
@@ -31,13 +36,6 @@ def git(root, *args):
     return r.stdout
 
 
-def rules(root):
-    with open(os.path.join(root, ".gitignore"), encoding="utf-8") as f:
-        lines = [x.strip().lstrip("/") for x in f]
-    tables = {x for x in lines if x.startswith("data/") and (x.endswith("/") or plain(x).endswith(".csv"))}
-    return sorted(tables | set(REMOVED))
-
-
 def plain(name):
     """lower case file name without the ending of a compressed file"""
     name = name.lower()
@@ -47,14 +45,14 @@ def plain(name):
     return name
 
 
-def blocked(path, patterns):
+def blocked(path):
     """the rule that forbids this path, or None"""
-    for p in patterns:
-        if p.endswith("/"):
-            if path.lower().startswith(p.lower()):
-                return p
-        elif fnmatchcase(plain(path.rsplit("/", 1)[-1]), plain(p.rsplit("/", 1)[-1])):
-            return p
+    for folder in FOLDERS:
+        if path.lower().startswith(folder):
+            return folder
+    for table in TABLES:
+        if fnmatchcase(plain(path.rsplit("/", 1)[-1]), table):
+            return table
     return None
 
 
@@ -77,8 +75,9 @@ def history(root, everything=False):
 
 
 def find(root, everything=False):
-    patterns = rules(root)
-    hits = {(where, path, blocked(path, patterns)) for where, path in tracked(root) + history(root, everything)}
+    now = tracked(root)
+    hits = {(where, path, blocked(path)) for where, path in now + history(root, everything)}
+    hits |= {(where, path, "data/") for where, path in now if path.lower().startswith("data/") and not blocked(path)}
     return sorted(h for h in hits if h[2])
 
 
@@ -95,8 +94,8 @@ def main():
     for where, path, rule in hits:
         print(f"BLOCKED  {where:10s}  {path}  (rule {rule})")
     if hits:
-        print("these tables must not be published, see docs/reproduce.md section 6. a new commit that deletes the file is "
-              "not enough: the earlier commit still holds it and has to leave the history before the push or merge.")
+        print("These tables must not be published. Deleting the file in a new commit is not enough, because the earlier commit "
+              "still holds it.")
         return 1
     print("no blocked table in the tracked files or in the history")
     return 0
