@@ -17,7 +17,8 @@ def make_uah(root, seconds=240, seed=0):
     for d in range(1, 7):
         drv = rng.normal(0, 4)
         for road, (v0, km) in ROAD.items():
-            behaviors = ["NORMAL", "AGGRESSIVE", "DROWSY"] if road == "MOTORWAY" else ["NORMAL1", "NORMAL2", "AGGRESSIVE", "DROWSY"]
+            behaviors = ["NORMAL", "AGGRESSIVE", "DROWSY"] if road == "MOTORWAY" else \
+                ["NORMAL1", "NORMAL2", "AGGRESSIVE", "DROWSY"]
             for b in behaviors:
                 dv, acc, gap, wander = BEHAVIOR[b]
                 name = f"20151{d:02d}10175712-{km}-D{d}-{b}-{road}"

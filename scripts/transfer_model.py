@@ -67,7 +67,8 @@ def levels(cars, x, american):
             cut = cut_off(score[source], y[source])
             for part, seeds in (("choice", CHOICE), ("final", FINAL)):
                 new = here & seed.isin(seeds).to_numpy()
-                rows.append({"road": NAMES[road], "country": transfer.country(road), "model": model, "level": level, "seeds": part,
+                rows.append({"road": NAMES[road], "country": transfer.country(road),
+                             "model": model, "level": level, "seeds": part,
                              "cars": new.sum(), "auc": auc(score[new], y[new]),
                              "balanced_accuracy": balanced_accuracy(score[new] > cut, y[new])})
     save([r for r in rows if r["seeds"] == "choice"], "transfer_levels_choice.csv")
@@ -84,7 +85,8 @@ def labelled_drivers(cars, score):
         for n in (10, 20, 50, 100, 200):
             got = []
             for _ in range(500):
-                i = np.r_[random.choice(local[y[local]], n // 2, replace=False), random.choice(local[~y[local]], n // 2, replace=False)]
+                i = np.r_[random.choice(local[y[local]], n // 2, replace=False),
+                          random.choice(local[~y[local]], n // 2, replace=False)]
                 got.append(balanced_accuracy(score[new] > cut_off(score[i], y[i]), y[new]))
             low, high = np.percentile(got, [5, 95])
             rows.append({"road": NAMES[road], "labelled_drivers": n, "balanced_accuracy": np.mean(got), "low": low, "high": high})
@@ -107,7 +109,8 @@ def real_drivers(cars, x, american):
         for d in np.unique(driver):
             label[driver == d] = real[driver == d] > cut_off(real[driver != d], z[driver != d])
         rows.append({"score": name, "simulated_cars": new.sum(),
-                     "simulated_balanced_accuracy": balanced_accuracy(simulated[new] > cut_off(simulated[american], y[american]), y[new]),
+                     "simulated_balanced_accuracy":
+                         balanced_accuracy(simulated[new] > cut_off(simulated[american], y[american]), y[new]),
                      "uah_pieces": len(z), "uah_auc": auc(real, z), "uah_balanced_accuracy": balanced_accuracy(label, z)})
     save(rows, "transfer_real_drivers.csv")
 

@@ -37,7 +37,8 @@ SHAPES = [f"{k}{p}" for k, powers in POWERS.items() for p in powers]
 def powers(d):
     """every term of every second, raised to every power"""
     gap, v = d["gap_m"].to_numpy(float), d["speed_kmh"].to_numpy(float)
-    near = np.where(np.isnan(gap), np.nan, closeness(np.where(gap > 0, gap, 1e9), v / 3.6, d["environment"].map(ALPHA).to_numpy()))
+    alpha = d["environment"].map(ALPHA).to_numpy()
+    near = np.where(np.isnan(gap), np.nan, closeness(np.where(gap > 0, gap, 1e9), v / 3.6, alpha))
     x = {"v": np.minimum(v / 150, 1), "a": np.minimum(np.abs(d["accel"].to_numpy(float)) / 5, 1), "g": np.sqrt(near),
          "l": np.minimum(np.abs(d["wave_m"].to_numpy(float)) / 1.5, 1)}
     return pd.DataFrame({f"{k}{p}": x[k] ** p for k, ps in POWERS.items() for p in ps}, index=d.index)
@@ -54,7 +55,8 @@ def load():
     real = pd.read_csv(clean_table("uah"))
     simulated = pd.read_csv(clean_table("planted"))
     seed, random = simulated.groupby("vid")["group"].first(), np.random.default_rng(0)
-    cars = np.r_[random.choice(seed[seed <= 6].index, 4000, replace=False), random.choice(seed[seed >= 7].index, 3000, replace=False)]
+    cars = np.r_[random.choice(seed[seed <= 6].index, 4000, replace=False),
+                 random.choice(seed[seed >= 7].index, 3000, replace=False)]
     w = windows(simulated[simulated["vid"].isin(cars)])
     return windows(real[real["label"].isin(["normal", "aggressive"])]), w[w["group"] <= 6], w[w["group"] >= 7]
 

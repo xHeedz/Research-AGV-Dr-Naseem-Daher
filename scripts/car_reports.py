@@ -98,20 +98,24 @@ def main():
         tenth = pd.qcut(pd.Series(odds).rank(method="first"), 10, labels=False)
         mean = pd.DataFrame({"chance": chance, "broken": y}).groupby(tenth).mean()
         inside = balanced_accuracy(odds[unsure] > 0, y[unsure]) if unsure.any() else np.nan
-        reports.append({"place": data.NAMES[name], "balanced_accuracy": balanced_accuracy(odds > 0, y), "band_low": 100 / (1 + np.exp(limit)),
+        reports.append({"place": data.NAMES[name], "balanced_accuracy": balanced_accuracy(odds > 0, y),
+                        "band_low": 100 / (1 + np.exp(limit)),
                         "band_high": 100 / (1 + np.exp(-limit)), "unsure_share": unsure.mean(),
                         "accuracy_outside": balanced_accuracy(odds[~unsure] > 0, y[~unsure]), "accuracy_inside": inside,
-                        "error_of_chance_points": 100 * (mean["chance"] - mean["broken"]).abs().mean(), "rule_breakers": y.mean()})
+                        "error_of_chance_points": 100 * (mean["chance"] - mean["broken"]).abs().mean(),
+                        "rule_breakers": y.mean()})
         print(pd.Series(reports[-1]).to_string(), "\n", flush=True)
         if name in ("round", "india_drone"):
             trees.append({"place": data.NAMES[name], "complete_model": balanced_accuracy(known > 0, cars["aggressive"]),
                           "boosted_trees": boosted_trees(cars)})
         if name == "india_drone":            # the example of the paper: watched for 10 s, label and later behaviour agree
             i = np.flatnonzero((np.round(score) == EXAMPLE_SCORE) & (test["seconds"] == 10) & y)[0]
-            rows = [("start, a car with median inputs", w[0]), *zip(INPUTS, w[1:] * x[i]), ("log odds", odds[i]), ("score", score[i]),
+            rows = [("start, a car with median inputs", w[0]), *zip(INPUTS, w[1:] * x[i]),
+                    ("log odds", odds[i]), ("score", score[i]),
                     ("chance in percent", 100 * chance[i]), ("broke the rule later", int(y[i]))]
             example = pd.DataFrame(rows, columns=["part", "value"])
-    for d, name in ((pd.DataFrame(reports), "reports.csv"), (example, "report_example.csv"), (pd.DataFrame(trees), "boosted_trees.csv")):
+    for d, name in ((pd.DataFrame(reports), "reports.csv"), (example, "report_example.csv"),
+                    (pd.DataFrame(trees), "boosted_trees.csv")):
         d.to_csv(result(name), index=False, float_format="%.4f")
         print(d.round(3).to_string(index=False), "\n")
 

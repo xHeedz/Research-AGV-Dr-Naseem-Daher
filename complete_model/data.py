@@ -27,7 +27,8 @@ NAMES = {                                    # names used in the result tables
     "merge_medium": "merge", "roundabout_medium": "roundabout", "urban_medium": "city", "weather_medium": "bad weather",
     "autobahn_medium": "German autobahn", "india_medium": "Indian arterial", "indiajn_medium": "Indian junction",
     "beirut_dense": "Beirut style city", "uah": "UAH drivers", "highd": "highD", "exid": "exiD", "ind": "inD", "round": "rounD",
-    "india_drone": "Delhi and Noida", "ngsim_us_101": "US 101", "ngsim_i_80": "I 80", "ngsim_us_101_later": "US 101, later minutes",
+    "india_drone": "Delhi and Noida", "ngsim_us_101": "US 101", "ngsim_i_80": "I 80",
+    "ngsim_us_101_later": "US 101, later minutes",
     "ngsim_i_80_later": "I 80, later minutes", "ngsim_lankershim": "Lankershim", "pneuma": "Athens",
     **{f"uah_D{k}": f"UAH without driver D{k}" for k in range(1, 7)},
 }
@@ -151,6 +152,8 @@ def read_recording(name):
     d = pd.read_csv(clean_table(name))
     if name == "india_drone":
         d = d[d["vclass"] != "other"]
+    if name == "braunschweig":               # quarters of an hour as text of two digits, 00 to 95
+        d["group"] = d["group"].map("{:02d}".format)
     if name == "pneuma":
         d["group"] = (d["vid"].astype(int) // 1_000_000).astype(str)
     if name.startswith("ngsim"):             # one recording: ten groups in the order of appearance

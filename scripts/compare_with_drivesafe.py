@@ -64,7 +64,8 @@ def main():
               "plain index, unknown terms as zero": judge(100 * (np.nan_to_num(x[:, :4]) * WEIGHTS).sum(1)),
               "four terms, fitted": judge(x[:, :4]), "four cues alone": judge(x[:, 5:])}
     judged.update({f"AI_opt without {n}": judge(np.delete(x, i, 1)) for i, n in enumerate(INPUTS) if n != "memory"})
-    judged.update({f"AI_opt, memory of {s} s": judge(inputs(windows, trips, {**CONSTANTS, "memory": s})) for s in (60, 150, 600, 1200)})
+    judged.update({f"AI_opt, memory of {s} s": judge(inputs(windows, trips, {**CONSTANTS, "memory": s}))
+                   for s in (60, 150, 600, 1200)})
 
     samples = resampled_trips(windows["trip"].to_numpy(), y)
     accuracy = {m: np.array([balanced_accuracy(label[i], y[i]) for i in samples]) for m, (_, label) in judged.items()}

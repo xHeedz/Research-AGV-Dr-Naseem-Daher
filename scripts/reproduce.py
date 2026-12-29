@@ -18,8 +18,8 @@ import pandas as pd
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 STORED, NEW = os.path.join(ROOT, "results"), os.path.join(ROOT, "results_check")
 SCRIPTS = ["drivesafe_windows", "compare_with_drivesafe", "index_constants", "example_trips", "closeness_term", "learned_curves",
-           "index_shapes_and_weights", "unchanged_models", "transfer_model", "evaluate_complete_model", "car_reports", "fitted_weights",
-           "unseen_intersection", "figures"]
+           "index_shapes_and_weights", "unchanged_models", "transfer_model", "evaluate_complete_model", "car_reports",
+           "fitted_weights", "unseen_intersection", "figures"]
 TOLERANCE = 5e-4
 
 

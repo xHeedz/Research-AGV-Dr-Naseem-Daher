@@ -1,5 +1,5 @@
 against,places,gain,low,high
-AI_opt,11 simulated roads,4.3171,3.9075,4.7298
-transfer,11 simulated roads,0.5452,0.2822,0.8068
+AI_opt,11 simulated roads,4.3244,3.9075,4.7298
+transfer,11 simulated roads,0.5466,0.2822,0.8068
 AI_opt,"US 101, later minutes and I 80, later minutes",3.2655,1.5638,4.9770
-transfer,"US 101, later minutes and I 80, later minutes",0.7891,-0.9075,2.4915
+transfer,"US 101, later minutes and I 80, later minutes",0.7891,-0.9184,2.5734

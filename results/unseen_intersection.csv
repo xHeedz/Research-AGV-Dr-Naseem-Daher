@@ -1,0 +1,9 @@
+weights,model,balanced_accuracy,low,high,seconds,cars,rule_breakers
+local,complete,86.9525,84.8603,89.0073,8.1670,10335,247
+local,agent,87.4429,85.7851,89.2603,7.8352,10335,247
+local,simple limit,87.8078,86.0312,89.6515,7.8672,10335,247
+local,"complete, one minute",87.5814,85.8366,89.4459,8.1670,10335,247
+inD,complete,76.8114,73.6977,80.4226,8.1670,10335,247
+inD,agent,81.7717,79.4242,84.1387,7.1669,10335,247
+inD,simple limit,81.0911,78.1717,84.1351,7.0582,10335,247
+inD,"complete, one minute",81.6661,78.8740,84.4583,8.1670,10335,247

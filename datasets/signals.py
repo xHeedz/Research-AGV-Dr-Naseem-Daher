@@ -6,7 +6,6 @@ The calm driver follows the Intelligent Driver Model (Treiber, Hennecke and Helb
 wants to drive at the limit, or at the speed of the traffic where no limit is known.
 """
 import numpy as np
-import pandas as pd
 
 IDM = dict(a=1.5, b=2.0, T=1.5, s0=2.0, delta=4.0)            # m/s2, m/s2, s, m
 TTC_MAX_S = 4.0

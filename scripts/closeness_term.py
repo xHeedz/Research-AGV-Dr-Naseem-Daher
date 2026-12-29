@@ -89,7 +89,8 @@ def main():
                  "auc_uah": binary_auc(real[real["road"] == r], a)} for r in ("highway", "urban", "weather") for a in ALPHAS],
                "closeness_mix.csv")
     mean = mix[["auc_simulated", "auc_uah"]].mean(axis=1)
-    print("chosen share of the metres:", {r: float(mix.loc[mean[g.index].idxmax(), "alpha"]) for r, g in mix.groupby("road")}, "\n")
+    chosen = {r: float(mix.loc[mean[g.index].idxmax(), "alpha"]) for r, g in mix.groupby("road")}
+    print("chosen share of the metres:", chosen, "\n")
 
     drivers = save([{"driver": d, "metres": binary_auc(g, 1), "seconds": binary_auc(g, 0)} for d, g in real.groupby("driver")],
                    "closeness_uah.csv")

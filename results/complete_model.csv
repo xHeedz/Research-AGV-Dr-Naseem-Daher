@@ -135,6 +135,7 @@ Delhi and Noida,"complete, one minute",82.1222,8.6456,3925,0.1373,rule broken la
 "US 101, later minutes",AI_opt,77.2441,33.3915,5316,0.0578,rule broken later
 "US 101, later minutes",transfer,79.7196,33.3915,5316,0.0578,rule broken later
 "US 101, later minutes",complete,79.8819,33.3915,5316,0.0578,rule broken later
+"US 101, later minutes","complete, first 19 inputs",79.5063,33.3915,5316,0.0578,rule broken later
 "US 101, later minutes",agent,79.3869,27.3232,5316,0.0578,rule broken later
 "US 101, later minutes",simple limit,79.5883,26.1452,5316,0.0578,rule broken later
 "US 101, later minutes",fixed time,77.2719,20.7400,5316,0.0578,rule broken later
@@ -142,6 +143,7 @@ Delhi and Noida,"complete, one minute",82.1222,8.6456,3925,0.1373,rule broken la
 "I 80, later minutes",AI_opt,75.7244,39.4026,3626,0.0273,rule broken later
 "I 80, later minutes",transfer,78.2016,39.4026,3626,0.0273,rule broken later
 "I 80, later minutes",complete,79.6176,39.4026,3626,0.0273,rule broken later
+"I 80, later minutes","complete, first 19 inputs",79.0558,39.4026,3626,0.0273,rule broken later
 "I 80, later minutes",agent,81.7719,31.0849,3626,0.0273,rule broken later
 "I 80, later minutes",simple limit,82.2598,32.4446,3626,0.0273,rule broken later
 "I 80, later minutes",fixed time,77.5318,26.6539,3626,0.0273,rule broken later

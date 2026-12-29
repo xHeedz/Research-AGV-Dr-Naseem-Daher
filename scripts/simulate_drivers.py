@@ -316,7 +316,8 @@ def run(job):
     rou = os.path.join(NET_DIR, f"{tag}.rou.xml")
     write_routes(rou, scenario, density)
     traci.start([SUMO_BIN, "-n", net, "-r", rou, "--step-length", str(STEP), "--seed", str(seed),
-                 "--lateral-resolution", str(INDIA_LAT_RES if scenario in INDIA else 0.8), "--no-step-log", "true", "--no-warnings", "true",
+                 "--lateral-resolution", str(INDIA_LAT_RES if scenario in INDIA else 0.8),
+                 "--no-step-log", "true", "--no-warnings", "true",
                  "--collision.action", "warn", "--time-to-teleport", str(INDIA_TELEPORT.get(scenario, 300)),
                  *(["--ignore-junction-blocker", "10"] if scenario == "indiajn" else [])], label=tag)
     con = traci.getConnection(tag)

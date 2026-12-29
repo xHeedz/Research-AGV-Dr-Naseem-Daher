@@ -86,7 +86,8 @@ def main():
     networks = {"simulated": (train(*unpack(fit)), fit), "UAH": (train(*unpack(real)), real)}
     rows = [{"test": "simulated, seeds 7 to 9", "auc": judge(networks["simulated"][0], simulated[simulated["group"] >= 7])}]
     for d in np.unique(real["group"]):
-        rows.append({"test": f"UAH {d}, held out", "auc": judge(train(*unpack(real[real["group"] != d])), real[real["group"] == d])})
+        rows.append({"test": f"UAH {d}, held out",
+                     "auc": judge(train(*unpack(real[real["group"] != d])), real[real["group"] == d])})
     areas = pd.DataFrame(rows)
     areas.to_csv(result("learned_curves_auc.csv"), index=False, float_format="%.4f")
     print(areas.round(3).to_string(index=False), "\n")

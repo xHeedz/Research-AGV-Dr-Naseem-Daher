@@ -29,7 +29,8 @@ def test_the_22_inputs_of_a_steady_drive():
     assert len(INPUTS) == 22 and w.inputs.shape == (1, 60, 22) and w.seconds[0] == 60
     near = 0.5 * (1 - 16 / 50) ** 2 + 0.5 * (1 - 0.8 / 3) ** 2
     index = 100 * (0.35 * (72 / 150) ** 2 + 0.40 * near + 0.10 * 0.2)
-    expected = {"speed": (72 / 150) ** 2, "acceleration": 0, "closeness": near, "lane offset": 0.2, "speed above the traffic": 0.2,
+    expected = {"speed": (72 / 150) ** 2, "acceleration": 0, "closeness": near, "lane offset": 0.2,
+                "speed above the traffic": 0.2,
                 "following time below 1 s": 1, "a90": 0, "memory of 5 min": index / 100, "time 15% over the limit": 1,
                 "time below 0.5 s": 0, "hard brakes": 0, "all time below 1 s": 1, "memory of 10 s": index / 100,
                 "mean danger": 0.04, "headway": 0.8, "inverse headway": 1.25, "gap": 16, "change of headway": 0,

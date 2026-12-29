@@ -47,7 +47,8 @@ def test_clean_repository_passes(repo):
     assert check(repo)[0] == 0
 
 
-@pytest.mark.parametrize("path", [f"results/{t}" for t in TABLES if "*" not in t] + ["data/labeling_rl_episodes_1.csv.gz", "results/ppo_new_cars.csv",
+@pytest.mark.parametrize("path", [f"results/{t}" for t in TABLES if "*" not in t] + [
+    "data/labeling_rl_episodes_1.csv.gz", "results/ppo_new_cars.csv",
                                   "data/clean/uah.csv.gz", "data/new.csv"])
 def test_tracked_table_fails(repo, path):
     commit(repo, path)
@@ -81,5 +82,6 @@ def test_shallow_clone_is_not_called_clean(repo, tmp_path):
 def test_names():
     for path in ("other/UAH_windows.csv", "data/uah_windows.csv.gz", "results/drivedna_windows.csv", "data/clean/highd.csv.gz"):
         assert blocked(path)
-    for path in ("results/uah_methods.csv", "scripts/drivesafe_windows.py", "data/ppo_after_seeds.csv", "results/complete_model.csv"):
+    for path in ("results/uah_methods.csv", "scripts/drivesafe_windows.py", "data/ppo_after_seeds.csv",
+                 "results/complete_model.csv"):
         assert blocked(path) is None

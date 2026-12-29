@@ -24,8 +24,8 @@ def main():
     d = d[(d["scenario"] == "motorway") & d["label"].isin(["aggressive", "normal"])]
     rows = []
     for (driver, label, _), trip in d.groupby(["group", "label", "vid"]):
-        mean = np.nanmean(terms({c: trip[c].to_numpy(float) for c in ("speed_kmh", "accel", "gap_m", "wave_m", "speed_limit_kmh")},
-                                CONSTANTS), axis=0)
+        columns = ("speed_kmh", "accel", "gap_m", "wave_m", "speed_limit_kmh")
+        mean = np.nanmean(terms({c: trip[c].to_numpy(float) for c in columns}, CONSTANTS), axis=0)
         known = ~np.isnan(mean)
         points = 100 * WEIGHTS * np.nan_to_num(mean) / WEIGHTS[known].sum()
         rows.append({"driver": driver, "instruction": label, "index": points.sum(), **dict(zip(TERMS, points))})

@@ -51,7 +51,8 @@ def table(d, windows):
             mean = np.where(known[now].any(0), x[now].sum(0) / np.maximum(known[now].sum(0), 1), np.nan)
             o, minute = over[i:j][now], 60 / max(now.sum(), 1)
             rows.append([label[i], *mean, index_score(mean), index_score(memory), np.nanmean(o) if np.isfinite(o).any() else 0.0,
-                         close[i:j][now].mean(), (a[i:j][now] < -0.19 * G).sum() * minute, (a[i:j][now] > 0.12 * G).sum() * minute])
+                         close[i:j][now].mean(), (a[i:j][now] < -0.19 * G).sum() * minute,
+                         (a[i:j][now] > 0.12 * G).sum() * minute])
     out = pd.DataFrame(rows, columns=["label", *TERMS, "index", "memory", *CUES])
     return out.assign(aggressive=out["label"] == "aggressive")
 
@@ -98,7 +99,8 @@ def main():
 
     us, german = (d[d["label"].isin(["aggressive", "normal"])] for d in (us, german))
     tests = {}                               # test windows, and windows of seeds 0 to 6 that place a local cut off
-    for name, d in (("simulated highway", us[us["environment"] == "highway"]), ("simulated city", us[us["environment"] == "urban"]),
+    for name, d in (("simulated highway", us[us["environment"] == "highway"]),
+                    ("simulated city", us[us["environment"] == "urban"]),
                     ("simulated autobahn", german)):
         tests[name] = [table(d[d["group"] >= 7], every_minute), table(d[d["group"] <= 6], every_minute)]
     tests["highD, rule broken later"] = [table(highd(), first_half), None]

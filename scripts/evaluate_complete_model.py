@@ -111,7 +111,8 @@ def gain(cars, model, places):
         total += 50 * sum(q.mean() for q in parts) / len(places)
         drawn = drawn + np.array([50 * sum(q[random.integers(len(q), size=len(q))].mean() for q in parts)
                                   for _ in range(2000)]) / len(places)
-    return {"against": model, "places": " and ".join(data.NAMES[p] for p in places) if len(places) < 3 else f"{len(places)} simulated roads",
+    names = " and ".join(data.NAMES[p] for p in places) if len(places) < 3 else f"{len(places)} simulated roads"
+    return {"against": model, "places": names,
             "gain": total, "low": np.percentile(drawn, 2.5), "high": np.percentile(drawn, 97.5)}
 
 
@@ -135,7 +136,8 @@ def main(only, workers):
     groups = [g for g in (list(places), list(data.LATER)) if set(g) <= set(cars["place"])]
     if groups:
         gains = pd.DataFrame([gain(cars, m, g) for g in groups for m in ("AI_opt", "transfer")])
-        gains.to_csv(os.path.join(RESULT_DIR, f"complete_model_gains{'_' + only if only else ''}.csv"), index=False, float_format="%.4f")
+        name = f"complete_model_gains{'_' + only if only else ''}.csv"
+        gains.to_csv(os.path.join(RESULT_DIR, name), index=False, float_format="%.4f")
         print(gains.round(1).to_string(index=False))
 
 
