@@ -41,7 +41,7 @@ def clean(ps, source):
     moving = d["speed_kmh"] > MOVING_KMH
     impossible = (gap > 0) & moving & ((gap < GAP_MIN_M) | (gap / v.clip(lower=0.5) < THW_MIN_S))
     log["rule3_gap_impossible"] = int(impossible.sum())
-    leader = pd.Series(np.where(gap > 0, 1.0, 0.0), index=d.index)
+    leader = pd.Series(np.where(gap > 0, 1.0, 0.0), index=d.index).mask(gap.isna())
     if source in CAMERA_GAP:
         not_seen = gap <= 0
         log["rule4_gap_not_detected"] = int(not_seen.sum())

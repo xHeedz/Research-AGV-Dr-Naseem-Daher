@@ -18,15 +18,16 @@ LIMIT_KMH = 50.0                             # general limit in German towns
 
 
 def _read(archive, name):
-    """frames nearest to whole seconds and the summed class probabilities of one file"""
+    """latest frame at or up to 0.1 s before every whole second, and the summed class probabilities of one file"""
     probability = ["classifications_" + c for c in CLASSES]
     d = pd.read_csv(archive.open(name), usecols=["timestamp", "id", "center_easting", "center_northing", "velocity_easting",
                                                  "velocity_northing"] + probability)
     when = (pd.to_datetime(d["timestamp"], format="ISO8601", utc=True) - START).dt.total_seconds()
-    d["t"], d["away"] = when.round(), (when - when.round()).abs()
+    d["t"] = np.ceil(when - 1e-3)
+    d["away"] = d["t"] - when
     d["speed_kmh"] = np.hypot(d["velocity_easting"], d["velocity_northing"]) * 3.6
     votes = d.groupby("id")[probability].sum()
-    d = d[d["away"] <= 0.05].sort_values("away").drop_duplicates(["id", "t"])
+    d = d[d["away"] <= 0.1].sort_values("away").drop_duplicates(["id", "t"])
     return d[["id", "t", "center_easting", "center_northing", "speed_kmh"]], votes
 
 
@@ -38,11 +39,13 @@ def per_second(archive):
     votes = pd.concat(votes).groupby(level=0).sum()
     d["type"] = d["id"].map(votes.idxmax(axis=1).str.replace("classifications_", "")).map(TYPE)
     d = d[d["type"].notna()]
-    d = d[d.groupby("id")["speed_kmh"].transform("max") >= PARKED_KMH]
+    d = d.sort_values(["id", "t"])
+    d["moved"] = d.groupby("id")["speed_kmh"].cummax() >= PARKED_KMH
+    drives = d.loc[d["moved"], "id"].unique()
     quarter = d.groupby("id")["t"].min() // 900
     raw = d.rename(columns={"id": "vehicle_id", "center_easting": "x", "center_northing": "y"}).reset_index(drop=True)
     out = positions_per_second(raw)
-    out = out[out["type"].isin(SCORED)]
+    out = out[out["type"].isin(SCORED) & out["vehicle_id"].isin(drives)]
     group = out["vehicle_id"].map(quarter).astype(int).map("{:02d}".format)
     return out.assign(vid=out["vehicle_id"].astype(str), group=group, environment="urban", scenario="braunschweig",
                       speed_limit_kmh=LIMIT_KMH, density=out["density_50m"])

@@ -14,6 +14,8 @@ import re
 import numpy as np
 import pandas as pd
 
+from datasets.past import acceleration, latest
+
 ROAD_TO_ENV = {"motorway": "highway", "secondary": "urban"}
 LANE_DETECTED = 2
 
@@ -48,18 +50,15 @@ def _read(path):
 
 
 def load_trip(trip):
-    """one row per second: speed smoothed over 3 s, its derivative, distance to the vehicle ahead and lane offset"""
+    """one row per second: speed, acceleration, and the latest distance to the vehicle ahead and lane offset"""
     gps = _read(os.path.join(trip["path"], "RAW_GPS.txt"))
     if gps is None or gps.shape[1] < 2:
         raise ValueError(f"RAW_GPS.txt missing or malformed in {trip['path']}")
     gps = gps[[0, 1]].rename(columns={0: "t", 1: "speed_kmh"}).sort_values("t").drop_duplicates("t")
     gps = gps[(gps["speed_kmh"] >= 0) & (gps["speed_kmh"] < 250)]
     t = gps["t"].to_numpy(float)
-    v = pd.Series(gps["speed_kmh"].to_numpy(float) / 3.6).rolling(3, center=True, min_periods=1).mean().to_numpy()
-    accel = np.gradient(v, t) if len(t) > 2 else np.zeros_like(v)
-    accel = np.clip(accel, -9.0, 9.0)
-
-    out = pd.DataFrame({"t": t, "speed_kmh": v * 3.6, "accel": accel, "gap_m": 0.0, "wave_m": 0.0,
+    v = gps["speed_kmh"].to_numpy(float) / 3.6
+    out = pd.DataFrame({"t": t, "speed_kmh": v * 3.6, "accel": acceleration(v, t), "gap_m": 0.0, "wave_m": 0.0,
                         "lane_valid": False})
 
     lane = _read(os.path.join(trip["path"], "PROC_LANE_DETECTION.txt"))
@@ -68,15 +67,13 @@ def load_trip(trip):
         if lane.shape[1] >= 5:
             ok = ok[ok[4] == LANE_DETECTED]
         if len(ok):
-            idx = np.searchsorted(ok[0].to_numpy(), t).clip(0, len(ok) - 1)
-            near = np.abs(ok[0].to_numpy()[idx] - t) <= 1.0
+            idx, near = latest(ok[0].to_numpy(), t, 1.0)
             out.loc[near, "wave_m"] = np.abs(ok[1].to_numpy()[idx][near])
             out.loc[near, "lane_valid"] = True
 
     veh = _read(os.path.join(trip["path"], "PROC_VEHICLE_DETECTION.txt"))
     if veh is not None and veh.shape[1] >= 2:
         vt, vd = veh[0].to_numpy(float), veh[1].to_numpy(float)
-        idx = np.searchsorted(vt, t).clip(0, len(vt) - 1)
-        near = np.abs(vt[idx] - t) <= 1.5
+        idx, near = latest(vt, t, 1.5)
         out.loc[near, "gap_m"] = np.where(vd[idx][near] > 0, vd[idx][near], 0.0)
     return out

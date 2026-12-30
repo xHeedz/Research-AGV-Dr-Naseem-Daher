@@ -2,11 +2,12 @@
 NGSIM vehicle trajectories of the US Department of Transportation, 10 Hz, in feet.
 
 Reads the combined file of data.transportation.gov (column Location: us-101, i-80, lankershim) or the text files of one
-site without a header. The recorded speeds and accelerations are noisy, so both are computed again from the smoothed
-positions.
+site without a header. The recorded speeds and accelerations are noisy, so both are computed again from the positions.
 """
 import numpy as np
 import pandas as pd
+
+from datasets.past import acceleration
 
 FT = 0.3048
 TXT_COLUMNS = ["Vehicle_ID", "Frame_ID", "Total_Frames", "Global_Time", "Local_X", "Local_Y", "Global_X",
@@ -68,64 +69,73 @@ def _split_periods(df):
     return df
 
 
-def trajectories(raw, smooth_s=1.0, planar=False):
+def _last_second(d, columns):
     """
-    Position, speed, acceleration, gap and lane offset of every vehicle, in metres and seconds.
+    Straight line through the positions of the last second of every row (up to 11 rows, 0.1 s apart).
 
-    planar: for streets, where vehicles turn. The speed then follows the path in both directions, and the lane centre is
-    taken for every 10 m, because the streets curve.
+    Returns the slope and the mean of every column; both are unknown with fewer than 5 positions.
     """
-    d = raw.sort_values(["Vehicle_ID", "t"]).copy()
-    d["pos"] = d["Local_Y"] * FT
-    d["x_lat"] = d["Local_X"] * FT
-    win = max(1, int(round(smooth_s / 0.1)))
-    g = d.groupby("Vehicle_ID", sort=False)
-    d["pos_s"] = g["pos"].transform(lambda s: s.rolling(win, center=True, min_periods=1).mean())
-    d["lat_s"] = g["x_lat"].transform(lambda s: s.rolling(win, center=True, min_periods=1).mean())
+    vid, t = d["Vehicle_ID"].to_numpy(), d["t"].to_numpy()
+    values = d[columns].to_numpy(float)
+    n, st, stt = np.zeros(len(d)), np.zeros(len(d)), np.zeros(len(d))
+    sy, sty = np.zeros(values.shape), np.zeros(values.shape)
+    for back in range(11):
+        now, before = np.arange(back, len(d)), np.arange(len(d) - back)
+        ok = (vid[now] == vid[before]) & (t[now] - t[before] <= 1.05)
+        now, before = now[ok], before[ok]
+        age, y = t[before] - t[now], values[before] - values[now]
+        n[now] += 1
+        st[now] += age
+        stt[now] += age ** 2
+        sy[now] += y
+        sty[now] += age[:, None] * y
+    with np.errstate(invalid="ignore", divide="ignore"):
+        slope = (n[:, None] * sty - st[:, None] * sy) / (n * stt - st ** 2)[:, None]
+    few = n < 5
+    slope[few] = np.nan
+    mean = sy / n[:, None] + values
+    mean[few] = np.nan
+    return slope, mean
 
-    def deriv(frame, col):
-        tt = frame["t"].to_numpy()
-        yy = frame[col].to_numpy()
-        return pd.Series(np.gradient(yy, tt) if len(tt) > 2 else np.zeros(len(tt)), index=frame.index)
 
-    d["speed"] = g.apply(lambda f: deriv(f, "pos_s"), include_groups=False).reset_index(level=0, drop=True)
+def _lane_place(d):
+    """lane, and on streets, which curve, also the direction, the section and the stretch of 10 m"""
+    keys = ["Lane_ID"]
+    if "stretch" in d:
+        keys = keys + [c for c in ("Direction", "Section_ID") if c in d.columns] + ["stretch"]
+    return keys
+
+
+def lane_centres(raw):
+    """median position across the road in every lane of a freeway"""
+    return (raw["Local_X"] * FT).groupby(raw["Lane_ID"]).median()
+
+
+def trajectories(raw, planar=False, centres=None):
+    """
+    Position, speed, gap and lane offset of every vehicle, in metres and seconds.
+
+    The speed is the slope of a straight line through the positions of the last second. planar: for streets, where
+    vehicles turn. The speed then follows the path in both directions, and the lane centre is taken for every 10 m.
+    centres: lane centres of a freeway measured on other minutes (lane_centres).
+    """
+    d = raw.sort_values(["Vehicle_ID", "t"]).reset_index(drop=True)
+    d["pos"], d["x_lat"] = d["Local_Y"] * FT, d["Local_X"] * FT
+    slope, mean = _last_second(d, ["pos", "x_lat"])
+    d["speed"] = np.clip(np.hypot(slope[:, 0], slope[:, 1]) if planar else slope[:, 0], 0.0, None)
+    d["lat"] = mean[:, 1]
     if planar:
-        vx = g.apply(lambda f: deriv(f, "lat_s"), include_groups=False).reset_index(level=0, drop=True)
-        d["speed"] = np.hypot(d["speed"], vx)
-    d["speed"] = d["speed"].clip(lower=0.0)
+        d["stretch"] = np.floor(d["pos"] / 10.0)
     lengths = d[["Vehicle_ID", "Frame_ID", "v_Length"]].rename(
         columns={"Vehicle_ID": "Preceding", "v_Length": "lead_len"})
     d = d.merge(lengths, on=["Preceding", "Frame_ID"], how="left")
     gap = (d["Space_Headway"] - d["lead_len"].fillna(15.0)) * FT
     d["gap"] = np.where((d["Preceding"] > 0) & (d["Space_Headway"] > 0), gap.clip(lower=0.1), 0.0)
-
-    # the lane centre is the median position across the road
-    keys = ["Lane_ID"]
-    if planar:
-        d["_ybin"] = np.floor(d["pos_s"] / 10.0)
-        keys = keys + [c for c in ("Direction", "Section_ID") if c in d.columns] + ["_ybin"]
-    d["wave"] = (d["lat_s"] - d.groupby(keys)["lat_s"].transform("median")).abs()
-
-    d["accel"] = _acceleration(d)
-
+    centre = d.groupby(_lane_place(d))["x_lat"].transform("median") if centres is None else d["Lane_ID"].map(centres)
+    d["wave"] = (d["lat"] - centre).abs()
     extra = [c for c in OPTIONAL if c in d.columns] if planar else []
     return d.rename(columns={"Vehicle_ID": "vehicle_id", "Lane_ID": "lane"})[
-        ["t", "vehicle_id", "lane", "pos", "speed", "accel", "gap", "wave"] + extra].reset_index(drop=True)
-
-
-def _acceleration(d):
-    """as in the other recordings: mean speed of every second, smoothed over 3 s, then its derivative"""
-    key = pd.DataFrame({"vid": d["Vehicle_ID"].to_numpy(), "sec": np.floor(d["t"].to_numpy()).astype(int),
-                        "v": d["speed"].to_numpy()})
-    ps = key.groupby(["vid", "sec"], sort=True)["v"].mean().reset_index()
-    ps["v"] = ps.groupby("vid")["v"].transform(lambda s: s.rolling(3, center=True, min_periods=1).mean())
-
-    def slope(g):
-        v, sec = g["v"].to_numpy(), g["sec"].to_numpy(dtype=float)
-        return pd.Series(np.gradient(v, sec) if len(g) > 1 else np.zeros(len(g)), index=g.index)
-
-    ps["a"] = ps.groupby("vid", group_keys=False).apply(slope, include_groups=False).clip(-9.0, 9.0)
-    return key.merge(ps[["vid", "sec", "a"]], on=["vid", "sec"], how="left")["a"].fillna(0.0).to_numpy()
+        ["t", "vehicle_id", "lane", "pos", "speed", "gap", "wave"] + extra]
 
 
 def per_second(traj):
@@ -133,8 +143,11 @@ def per_second(traj):
     s = traj[np.isclose(traj["t"] % 1.0, 0.0, atol=0.05)].copy()
     s["t"] = np.round(s["t"])
     s = s.drop_duplicates(["vehicle_id", "t"])
+    accel, time, speed = np.full(len(s), np.nan), s["t"].to_numpy(), s["speed"].to_numpy()
+    for i in s.groupby("vehicle_id", sort=False).indices.values():
+        accel[i] = acceleration(speed[i], time[i])
     out = pd.DataFrame({"t": s["t"], "vehicle_id": s["vehicle_id"], "speed_kmh": s["speed"] * 3.6,
-                        "accel": s["accel"], "gap_m": s["gap"], "wave_m": s["wave"], "lane": s["lane"],
+                        "accel": accel, "gap_m": s["gap"], "wave_m": s["wave"], "lane": s["lane"],
                         "pos": s["pos"], "label": "unlabelled"})
     for c in OPTIONAL:
         if c in s.columns:

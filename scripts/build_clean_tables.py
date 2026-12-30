@@ -24,6 +24,7 @@ from complete_model import data as complete_data  # noqa: E402
 from complete_model.vehicle_ahead import inputs_from_positions  # noqa: E402
 from datasets import braunschweig, exid, highd, india_drone, levelx_urban, ngsim, pneuma, uah  # noqa: E402
 from datasets.cleaning import clean  # noqa: E402
+from datasets.past import latest  # noqa: E402
 from paths import CLEAN_DIR, RECORDINGS_DIR, SIMULATION_DIR, clean_table  # noqa: E402
 
 COLUMNS = ["source", "vid", "group", "label", "environment", "scenario", "t", "speed_kmh", "accel", "gap_m", "wave_m",
@@ -57,7 +58,7 @@ def traffic_speed(d, place):
 # UAH DriveSet
 
 def map_limit(trip, t):
-    """speed limit of the OpenStreetMap way at every second; missing where unknown or more than 5 s away"""
+    """speed limit of the OpenStreetMap way at every second; missing where unknown or older than 5 s"""
     path = os.path.join(trip["path"], "PROC_OPENSTREETMAP_DATA.txt")
     limit = np.full(len(t), np.nan)
     if os.path.exists(path):
@@ -65,8 +66,8 @@ def map_limit(trip, t):
         ways = ways[ways[1] > 0]
         if len(ways):
             when, value = ways[0].to_numpy(), ways[1].to_numpy()
-            i = np.searchsorted(when, t).clip(0, len(ways) - 1)
-            limit = np.where(np.abs(when[i] - t) <= 5.0, value[i], np.nan)
+            i, known = latest(when, t, 5.0)
+            limit = np.where(known, value[i], np.nan)
     return limit
 
 
@@ -99,7 +100,7 @@ def build_simulated(folder):
         run = d["vid"].str.split("/").str[0]
         name = run.str.extract(r"(?P<road>[a-z0-9]+)_(?P<density>[a-z]+)_s(?P<seed>\d+)")
         limit = d["edge"].map({e: edge_limit(e) for e in d["edge"].unique()})
-        limit = limit.groupby(d["vid"]).transform(lambda x: x.ffill().bfill())      # edges inside a junction
+        limit = limit.groupby(d["vid"]).ffill()                          # edges inside a junction
         d = d.assign(group=name["seed"].astype(int), scenario=name["road"] + "_" + name["density"],
                      environment=name["road"].map(ROAD_CLASS), speed_limit_kmh=limit.where(limit > 0))
         return d.assign(traffic_kmh=traffic_speed(d, run)), "simulated"
@@ -115,10 +116,10 @@ def recording_of_simulation(folder):
 
 # NGSIM
 
-def ngsim_table(raw, site):
+def ngsim_table(raw, site, centres=None):
     """one row per vehicle and second, with the density in vehicles per km and lane within 100 m"""
     arterial = site not in ngsim.FREEWAYS
-    d = ngsim.per_second(ngsim.trajectories(raw, planar=arterial))
+    d = ngsim.per_second(ngsim.trajectories(raw, planar=arterial, centres=centres))
     if arterial:                             # through traffic between the junctions
         d = d[(d["Int_ID"] == 0) & (d["Movement"] == 1) & d["Direction"].isin([2, 4])]
     density, position = np.zeros(len(d)), d["pos"].to_numpy()
@@ -140,16 +141,18 @@ def build_ngsim(site):
 
 def build_ngsim_later(site):
     """the minutes after the ones used for fitting (US 101 from 07:55 to 08:35, I 80 from 17:00 to 17:30), without the
-    vehicles that were already seen; every recording period is measured on its own"""
+    vehicles that were already seen; every recording period is measured on its own. The lane centres are those of the
+    earlier minutes"""
     def build():
         raw = ngsim.read_raw(recording("ngsim.csv"), site)
         start = raw["Global_Time"].min() + NGSIM_MINUTES[site] * 60_000
-        seen = raw.loc[raw["Global_Time"] <= start, "Vehicle_ID"].unique()
+        earlier = raw[raw["Global_Time"] <= start]
+        seen, centres = earlier["Vehicle_ID"].unique(), ngsim.lane_centres(earlier)
         raw = raw[raw["Global_Time"] > start]
         parts = []
         for k, period in raw.groupby(raw["Vehicle_ID"] // 100_000):
             period = period.assign(t=(period["Global_Time"] - period["Global_Time"].min()) / 1000.0)
-            d = ngsim_table(period, site).assign(group=k)
+            d = ngsim_table(period, site, centres).assign(group=k)
             parts.append(d.assign(traffic_kmh=traffic_speed(d, d["group"])))
         d = pd.concat(parts, ignore_index=True)
         return d[~d["vid"].isin(seen)], "ngsim"

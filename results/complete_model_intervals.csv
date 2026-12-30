@@ -1,0 +1,7 @@
+place,model,balanced_accuracy,low,high,recordings,cars,rule_breakers
+inD,complete,85.9405,76.1100,93.3555,17,1617,31
+inD,agent,83.9896,74.2303,91.2205,17,1617,31
+inD,simple limit,82.7777,72.5389,90.8920,17,1617,31
+rounD,complete,81.8914,73.8150,87.0944,12,5269,33
+rounD,agent,82.4994,74.8872,87.7206,12,5269,33
+rounD,simple limit,82.3402,74.8409,87.5661,12,5269,33

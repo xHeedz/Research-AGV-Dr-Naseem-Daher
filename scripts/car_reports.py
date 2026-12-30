@@ -29,7 +29,7 @@ from complete_model.inputs import COMPLETE, INPUTS  # noqa: E402
 from paths import result  # noqa: E402
 from train_agents import simulated_us  # noqa: E402
 
-PLACES, TARGET, EXAMPLE_SCORE = ("highd", "exid", "ind", "round", "india_drone"), 86.0, 63
+PLACES, TARGET, EXAMPLE_SCORE = ("highd", "exid", "ind", "round", "india_drone"), 86.0, 63.0
 
 
 def parts(cars, repeat=0):
@@ -109,7 +109,8 @@ def main():
             trees.append({"place": data.NAMES[name], "complete_model": balanced_accuracy(known > 0, cars["aggressive"]),
                           "boosted_trees": boosted_trees(cars)})
         if name == "india_drone":            # the example of the paper: watched for 10 s, label and later behaviour agree
-            i = np.flatnonzero((np.round(score) == EXAMPLE_SCORE) & (test["seconds"] == 10) & y)[0]
+            possible = np.flatnonzero((test["seconds"] == 10) & y & (odds > 0))
+            i = possible[np.abs(score[possible] - EXAMPLE_SCORE).argmin()]
             rows = [("start, a car with median inputs", w[0]), *zip(INPUTS, w[1:] * x[i]),
                     ("log odds", odds[i]), ("score", score[i]),
                     ("chance in percent", 100 * chance[i]), ("broke the rule later", int(y[i]))]

@@ -9,7 +9,8 @@ so that they need the same mean time as the agent there.
 
 Writes results/complete_model.csv: place, model, balanced accuracy (%), mean seconds watched, test cars, share of
 aggressive drivers or rule breakers, and the ground truth. results/complete_model_gains.csv: the gain of the complete
-model over the two earlier ones with 95% intervals from 2,000 resamplings of cars.
+model over the two earlier ones with 95% intervals from 2,000 resamplings of cars. results/complete_model_intervals.csv:
+inD and rounD, where few cars break the rule, with 95% intervals from 2,000 resamplings of whole recordings.
 """
 import argparse
 import os
@@ -29,6 +30,7 @@ from paths import AGENT_DIR, RESULT_DIR  # noqa: E402
 from train_agents import SEEDS, simulated_us  # noqa: E402
 
 TRUTH = {"simulated": "planted driver type", "uah": "instruction given to the driver", "recorded": "rule broken later"}
+FEW_BREAKERS = ("ind", "round")               # places with an interval from whole recordings
 SHARED = {}
 
 
@@ -57,7 +59,8 @@ def score(job):
 
     def add(model, seed, label, seconds):
         rows.append(pd.DataFrame({"place": "uah" if place["kind"] == "uah" else name, "kind": place["kind"], "model": model,
-                                  "seed": seed, "aggressive": y, "label": label, "seconds": np.asarray(seconds, float)}))
+                                  "seed": seed, "group": test["group"], "aggressive": y, "label": label,
+                                  "seconds": np.asarray(seconds, float)}))
 
     models = [("AI_opt", AI_OPT), ("transfer", TRANSFER), ("complete", COMPLETE)]
     if name in data.LATER:                   # Section VI.G: the version before the inputs of the vehicle ahead
@@ -116,6 +119,23 @@ def gain(cars, model, places):
             "gain": total, "low": np.percentile(drawn, 2.5), "high": np.percentile(drawn, 97.5)}
 
 
+def interval(cars, place, model):
+    """balanced accuracy of one model at one place with its 95% interval over whole recordings"""
+    runs = [s for _, s in cars[(cars["place"] == place) & (cars["model"] == model)].groupby("seed")]
+    group, y = runs[0]["group"].to_numpy(), runs[0]["aggressive"].to_numpy(bool)
+    labels = [s["label"].to_numpy(bool) for s in runs]
+    members = [np.flatnonzero(group == g) for g in np.unique(group)]
+    drawn, random = [], np.random.default_rng(0)
+    while len(drawn) < 2000:
+        i = np.concatenate([members[k] for k in random.integers(len(members), size=len(members))])
+        if 0 < y[i].sum() < len(i):
+            drawn.append(np.mean([fit.balanced_accuracy(label[i], y[i]) for label in labels]))
+    return {"place": data.NAMES[place], "model": model,
+            "balanced_accuracy": np.mean([fit.balanced_accuracy(label, y) for label in labels]),
+            "low": np.percentile(drawn, 2.5), "high": np.percentile(drawn, 97.5), "recordings": len(members),
+            "cars": len(y), "rule_breakers": int(y.sum())}
+
+
 def main(only, workers):
     os.makedirs(RESULT_DIR, exist_ok=True)
     places = data.simulated_places(unseen=only in ("", "simulated"))
@@ -139,6 +159,12 @@ def main(only, workers):
         name = f"complete_model_gains{'_' + only if only else ''}.csv"
         gains.to_csv(os.path.join(RESULT_DIR, name), index=False, float_format="%.4f")
         print(gains.round(1).to_string(index=False))
+    few = [p for p in FEW_BREAKERS if p in set(cars["place"])]
+    if few:
+        intervals = pd.DataFrame([interval(cars, p, m) for p in few for m in ("complete", "agent", "simple limit")])
+        name = f"complete_model_intervals{'_' + only if only else ''}.csv"
+        intervals.to_csv(os.path.join(RESULT_DIR, name), index=False, float_format="%.4f")
+        print(intervals.round(1).to_string(index=False))
 
 
 if __name__ == "__main__":

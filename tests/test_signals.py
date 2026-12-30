@@ -23,7 +23,7 @@ def test_time_to_collision_and_relative_speed():
     s = add_signals(second_by_second([30.0, 28.0, 26.0]))
     assert np.isclose(s["closing_ms"].iloc[1], 2.0) and np.isclose(s["ttc_s"].iloc[1], 14.0)
     assert np.isclose(s["rel_limit"].iloc[1], 0.1) and np.isclose(s["rel_traffic"].iloc[1], 0.2)
-    assert np.isnan(s["ttc_s"].iloc[0])                                 # the closing speed needs the seconds on both sides
+    assert np.isnan(s["ttc_s"].iloc[0])                                 # the closing speed needs a second before
 
 
 def test_danger():
@@ -31,4 +31,4 @@ def test_danger():
     s = add_signals(second_by_second([12.0, 8.0, 4.0], speed=36.0))
     d = danger_per_second(s)
     assert np.isclose(d[1], 0.25)
-    assert np.isclose(d[2], 0.36)                                       # headway 0.4 s, closing speed unknown
+    assert np.isclose(d[2], 0.5625)                                     # 4 m closing at 4 m/s: 1 s to collision

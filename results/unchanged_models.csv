@@ -1,13 +1,13 @@
 model,test,windows,aggressive_share,auc,balanced_accuracy,balanced_accuracy_local_cut_off
-AI_opt,simulated highway,17812,0.2193,0.6692,0.6408,0.6460
-AI_opt,simulated city,1060,0.2698,0.7375,0.5986,0.7291
-AI_opt,simulated autobahn,3185,0.2119,0.9129,0.8406,0.8645
-AI_opt,"highD, rule broken later",19477,0.1674,0.8462,0.7575,
-plain index,simulated highway,17812,0.2193,0.8982,0.6537,0.8920
-plain index,simulated city,1060,0.2698,0.9837,0.5000,0.9415
-plain index,simulated autobahn,3185,0.2119,0.9008,0.8492,0.8698
-plain index,"highD, rule broken later",19477,0.1674,0.9030,0.8251,
-four cues alone,simulated highway,17812,0.2193,0.5849,0.5738,0.5923
-four cues alone,simulated city,1060,0.2698,0.4099,0.4351,0.5106
-four cues alone,simulated autobahn,3185,0.2119,0.7155,0.6540,0.7079
-four cues alone,"highD, rule broken later",19477,0.1674,0.6052,0.6013,
+AI_opt,simulated highway,20389,0.2187,0.6545,0.6213,0.6293
+AI_opt,simulated city,1060,0.2698,0.7841,0.6741,0.7253
+AI_opt,simulated autobahn,3185,0.2119,0.9470,0.8392,0.8916
+AI_opt,"highD, rule broken later",19477,0.1673,0.8389,0.7407,
+plain index,simulated highway,20389,0.2187,0.8984,0.6135,0.8769
+plain index,simulated city,1060,0.2698,0.9867,0.5000,0.9434
+plain index,simulated autobahn,3185,0.2119,0.9051,0.8339,0.8721
+plain index,"highD, rule broken later",19477,0.1673,0.9028,0.8172,
+four cues alone,simulated highway,20389,0.2187,0.5730,0.5583,0.5666
+four cues alone,simulated city,1060,0.2698,0.4602,0.4814,0.5150
+four cues alone,simulated autobahn,3185,0.2119,0.7592,0.6864,0.7200
+four cues alone,"highD, rule broken later",19477,0.1673,0.6063,0.6042,

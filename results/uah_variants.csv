@@ -1,19 +1,19 @@
 model,balanced_accuracy,auc,against,change,low,high
-AI_opt,0.8989,0.9638,AI_opt,0.0000,0.0000,0.0000
-AI_opt without memory,0.8804,0.9500,AI_opt,-0.0185,-0.0419,0.0039
-plain index,0.8185,0.9021,plain index,0.0000,0.0000,0.0000
-"plain index, unknown terms as zero",0.7966,0.8855,plain index,-0.0219,-0.1002,0.0209
-"four terms, fitted",0.8089,0.9001,AI_opt,-0.0900,-0.1700,-0.0312
-four cues alone,0.8286,0.8996,AI_opt,-0.0703,-0.1143,-0.0273
-AI_opt without speed,0.9079,0.9660,AI_opt,0.0090,-0.0027,0.0219
-AI_opt without acceleration,0.8965,0.9524,AI_opt,-0.0024,-0.0353,0.0312
-AI_opt without closeness,0.9043,0.9651,AI_opt,0.0054,0.0006,0.0111
-AI_opt without lane offset,0.9035,0.9658,AI_opt,0.0046,0.0004,0.0098
-AI_opt without time over the limit,0.9020,0.9644,AI_opt,0.0031,-0.0180,0.0285
-AI_opt without time below 0.5 s headway,0.8906,0.9587,AI_opt,-0.0083,-0.0257,0.0058
-AI_opt without hard brakes,0.8993,0.9638,AI_opt,0.0004,0.0000,0.0013
-AI_opt without hard accelerations,0.9017,0.9649,AI_opt,0.0028,-0.0004,0.0065
-"AI_opt, memory of 60 s",0.8890,0.9533,AI_opt,-0.0099,-0.0327,0.0118
-"AI_opt, memory of 150 s",0.8976,0.9606,AI_opt,-0.0013,-0.0129,0.0075
-"AI_opt, memory of 600 s",0.9020,0.9653,AI_opt,0.0031,-0.0036,0.0119
-"AI_opt, memory of 1200 s",0.9052,0.9658,AI_opt,0.0063,-0.0029,0.0188
+AI_opt,0.9024,0.9661,AI_opt,0.0000,0.0000,0.0000
+AI_opt without memory,0.8877,0.9513,AI_opt,-0.0148,-0.0348,0.0037
+plain index,0.8236,0.9033,plain index,0.0000,0.0000,0.0000
+"plain index, unknown terms as zero",0.8013,0.8870,plain index,-0.0223,-0.0993,0.0227
+"four terms, fitted",0.8340,0.9066,AI_opt,-0.0684,-0.1470,-0.0155
+four cues alone,0.8601,0.9141,AI_opt,-0.0423,-0.0785,-0.0051
+AI_opt without speed,0.9127,0.9680,AI_opt,0.0103,-0.0040,0.0272
+AI_opt without acceleration,0.8957,0.9593,AI_opt,-0.0067,-0.0305,0.0155
+AI_opt without closeness,0.9060,0.9674,AI_opt,0.0036,0.0004,0.0076
+AI_opt without lane offset,0.9071,0.9679,AI_opt,0.0047,-0.0005,0.0123
+AI_opt without time over the limit,0.9016,0.9664,AI_opt,-0.0008,-0.0190,0.0185
+AI_opt without time below 0.5 s headway,0.9000,0.9637,AI_opt,-0.0024,-0.0131,0.0086
+AI_opt without hard brakes,0.9052,0.9663,AI_opt,0.0028,-0.0021,0.0081
+AI_opt without hard accelerations,0.9059,0.9666,AI_opt,0.0035,-0.0004,0.0077
+"AI_opt, memory of 60 s",0.8977,0.9546,AI_opt,-0.0047,-0.0224,0.0122
+"AI_opt, memory of 150 s",0.9011,0.9631,AI_opt,-0.0013,-0.0110,0.0081
+"AI_opt, memory of 600 s",0.9054,0.9673,AI_opt,0.0030,-0.0031,0.0113
+"AI_opt, memory of 1200 s",0.9071,0.9677,AI_opt,0.0047,-0.0025,0.0154

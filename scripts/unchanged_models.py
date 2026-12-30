@@ -19,6 +19,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from complete_model.data import breaks_rule  # noqa: E402
+from model.ai_opt import count  # noqa: E402
 from model.final_index import ALPHA, closeness, index_score  # noqa: E402
 from model.statistics import auc, balanced_accuracy, cut_off_best_accuracy, standardised_logistic  # noqa: E402
 from paths import clean_table, result  # noqa: E402
@@ -51,8 +52,8 @@ def table(d, windows):
             mean = np.where(known[now].any(0), x[now].sum(0) / np.maximum(known[now].sum(0), 1), np.nan)
             o, minute = over[i:j][now], 60 / max(now.sum(), 1)
             rows.append([label[i], *mean, index_score(mean), index_score(memory), np.nanmean(o) if np.isfinite(o).any() else 0.0,
-                         close[i:j][now].mean(), (a[i:j][now] < -0.19 * G).sum() * minute,
-                         (a[i:j][now] > 0.12 * G).sum() * minute])
+                         close[i:j][now].mean(), count(a[i:j][now] < -0.19 * G, a[i:j][now]) * minute,
+                         count(a[i:j][now] > 0.12 * G, a[i:j][now]) * minute])
     out = pd.DataFrame(rows, columns=["label", *TERMS, "index", "memory", *CUES])
     return out.assign(aggressive=out["label"] == "aggressive")
 
@@ -79,7 +80,7 @@ def cue_rates(groups):
     rows = []
     for name, d in groups.items():
         d = d[d["speed_kmh"] >= 5]
-        d = d.assign(close=(d["gap_m"] > 0) & (d["gap_m"] / (d["speed_kmh"] / 3.6) < 0.5), brakes=60.0 * (d["accel"] < -0.19 * G))
+        d = d.assign(close=(d["gap_m"] > 0) & (d["gap_m"] / (d["speed_kmh"] / 3.6) < 0.5), brakes=60.0 * (d["accel"] < -0.19 * G).where(d["accel"].notna()))
         for label, g in d.groupby("label"):
             rows.append({"traffic": name, "drivers": label, "time_below_half_a_second": g["close"].mean(),
                          "seconds_of_hard_braking_per_minute": g["brakes"].mean()})

@@ -4,8 +4,8 @@ Trains the PPO agents of Section VII.
     python scripts/train_agents.py [--workers 4]
 
 One agent for all roads and one per UAH driver, trained without that driver, each with three random seeds. Training uses
-only the fitting cars of complete_model/data.py. The agents read the model with its first 19 inputs, because they were
-not trained again after the three inputs of the vehicle ahead were added.
+only the fitting cars of complete_model/data.py. In training the agents read the model with its first 19 inputs, without
+the three inputs of the vehicle ahead.
 Writes models/agents/<all or driver>_<seed>.zip.
 """
 import argparse

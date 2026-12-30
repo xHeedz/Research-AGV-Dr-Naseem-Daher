@@ -69,7 +69,7 @@ def inputs_from_positions(positions, watched, roundabout):
         heading = z["heading"].to_numpy(float)
         if not roundabout:
             heading, turn = np.where(seen > 0.5, np.arctan2(vy, vx), heading), np.zeros(len(x))
-        own = np.maximum(np.where(scored, z["speed_kmh"].to_numpy(float) / 3.6, seen), 0.5)     # smoothed, as in the index
+        own = np.maximum(np.where(scored, z["speed_kmh"].to_numpy(float) / 3.6, seen), 0.5)     # as in the index
         reach = SIDE_PREDICTED if roundabout else (width[None] + width[:, None]) / 2
         axis = heading if roundabout else np.where(np.cos(heading) > 0, 0.0, np.pi)
         gaps = _gaps(x[None] - x[:, None], y[None] - y[:, None], axis, heading, length, SIDE)
@@ -78,7 +78,7 @@ def inputs_from_positions(positions, watched, roundabout):
         found = np.isfinite(gap)
         headway = np.minimum(np.maximum(gap, 0.1) / own, LONGEST_S)
         relative = np.where(found, seen[j] - own, 0.0)
-        # the own path is moved on with the own smoothed speed, the paths of the others with their measured speed
+        # the own path is moved on with the own speed of the table, the paths of the others with the speed from their positions
         short = np.zeros(len(x))
         step, mine = np.zeros((len(x), 2)), np.zeros((len(x), 2))
         for s in range(1, HORIZON_S + 1):

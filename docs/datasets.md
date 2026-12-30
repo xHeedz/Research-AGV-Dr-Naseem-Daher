@@ -40,7 +40,9 @@ Another location can be given in the environment variable `AGV_RECORDINGS_DIR`.
 | inD, rounD, pNEUMA, Braunschweig | nearest vehicle ahead, from the positions | unknown | rule broken later |
 | Delhi and Noida | nearest vehicle whose body overlaps sideways, from the positions | unknown | rule broken later |
 
-The speed is smoothed over 3 s and the acceleration is its derivative in every source. The cleaning rules are listed in `datasets/cleaning.py`.
+All inputs at a given second come from that second and earlier ones. The speed is not smoothed, and the acceleration is the change of speed since the second before. For NGSIM the speed is the slope of the positions of the last second, because the speeds in the file are noisy. The cleaning rules are listed in `datasets/cleaning.py`.
+
+The providers process their recordings before publication. The positions and speeds of highD, for example, were smoothed by the provider with the whole track. This cannot be undone here.
 
 ## References
 

@@ -37,7 +37,7 @@ def windows(trips):
         for end in np.arange(WINDOW, online[-1, 0], STEP):
             if ((t > end - WINDOW) & (t <= end)).sum() < SHARE_SEEN * WINDOW:
                 continue
-            now = online[np.abs(online[:, 0] - end).argmin()]
+            now = online[np.searchsorted(online[:, 0], end, side="right") - 1]      # the latest scores at that moment
             rows.append({"trip": trip["trip"], "driver": trip["driver"], "label": trip["behavior"], "end": end,
                          "drivesafe_trip_so_far": now[TRIP_SO_FAR], "drivesafe_last_minute": now[LAST_MINUTE]})
     return pd.DataFrame(rows)

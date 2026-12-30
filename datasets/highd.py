@@ -11,6 +11,8 @@ import os
 import numpy as np
 import pandas as pd
 
+from datasets.past import acceleration
+
 
 def recordings(root):
     return sorted(os.path.basename(p)[:2] for p in glob.glob(os.path.join(root, "*_tracks.csv")))
@@ -57,10 +59,9 @@ def per_second(root, rec):
     frames = []
     for vid, g in s.groupby("id", sort=False):
         t = g["frame"].to_numpy(float) / fps
-        v = pd.Series(g["speed_ms"].to_numpy(float)).rolling(3, center=True, min_periods=1).mean().to_numpy()
-        accel = np.clip(np.gradient(v, t), -9.0, 9.0) if len(t) > 2 else np.zeros_like(v)
+        v = g["speed_ms"].to_numpy(float)
         frames.append(pd.DataFrame({
-            "t": t, "vehicle_id": f"{rec}_{vid}", "speed_kmh": v * 3.6, "accel": accel,
+            "t": t, "vehicle_id": f"{rec}_{vid}", "speed_kmh": v * 3.6, "accel": acceleration(v, t),
             "gap_m": g["gap_m"].to_numpy(), "wave_m": np.nan_to_num(g["wave_m"].to_numpy(), nan=0.0),
             "lane_valid": np.isfinite(g["wave_m"].to_numpy()), "lane": g["laneId"].to_numpy(),
             "direction": int(g["drivingDirection"].iloc[0]),

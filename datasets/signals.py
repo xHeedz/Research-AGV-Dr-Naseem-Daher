@@ -28,11 +28,13 @@ def add_signals(d):
     gap = d["gap_m"].to_numpy(float)
     vid = d["vid"].to_numpy()
     t = d["t"].to_numpy(float)
-    nxt, prv = np.r_[np.arange(1, len(d)), len(d) - 1], np.r_[0, np.arange(len(d) - 1)]
-    ok = (vid[nxt] == vid) & (vid[prv] == vid) & np.isclose(t[nxt] - t[prv], 2.0, atol=0.5)
-    ok &= (gap[nxt] > 0) & (gap[prv] > 0) & (gap > 0)
-    closing = np.where(ok, -(gap[nxt] - gap[prv]) / np.maximum(t[nxt] - t[prv], 1e-6), np.nan)
-    closing = np.where(np.abs(closing) > 10.0, np.nan, closing)          # the vehicle ahead has changed
+    closing = np.full(len(d), np.nan)
+    for back in (1, 2):                      # over the last two seconds where possible, otherwise over the last one
+        now, before = slice(back, None), slice(None, -back)
+        ok = (vid[now] == vid[before]) & np.isclose(t[now] - t[before], back, atol=0.3) & (gap[now] > 0) & (gap[before] > 0)
+        change = np.where(ok, (gap[before] - gap[now]) / back, np.nan)
+        change = np.where(np.abs(change) > 10.0, np.nan, change)         # the vehicle ahead has changed
+        closing[now] = np.where(np.isnan(change), closing[now], change)
     lead = d["leader"].to_numpy(float)
     with np.errstate(invalid="ignore", divide="ignore"):
         ttc = np.where(closing > 0.1, gap / closing, np.inf)

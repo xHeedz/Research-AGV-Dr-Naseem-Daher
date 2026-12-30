@@ -15,8 +15,8 @@ from complete_model.inputs import relative, watch
 from paths import clean_table
 
 SIMULATED = {"planted": "US", "planted_de": "Germany", "planted_in": "India", "planted_lb": "Lebanon"}
-UNSEEN = "planted_unseen"                    # seeds 35 to 39 of all eleven roads
-FIT_SEEDS, UNSEEN_SEEDS = range(5), range(35, 40)
+UNSEEN = "planted_unseen"                    # seeds 40 to 44 of all eleven roads
+FIT_SEEDS, UNSEEN_SEEDS = range(5), range(40, 45)
 RECORDINGS = ["highd", "exid", "ngsim_us_101", "ngsim_i_80", "ngsim_lankershim", "pneuma", "ind", "round", "india_drone"]
 POSITIONS = ("round", "india_drone")         # the vehicle ahead is measured from positions
 LATER = {"ngsim_us_101_later": "ngsim_us_101", "ngsim_i_80_later": "ngsim_i_80"}      # tested with the weights of ...
@@ -53,7 +53,7 @@ def simulated_cars(name, seeds):
         parts.append(d[d["label"].isin(["aggressive", "normal", "conservative"]) & d["group"].isin(seeds)
                        & (d["speed_kmh"] >= MOVING_KMH)])
     d = pd.concat(parts).sort_values(["vid", "t"])
-    d = d[d.groupby("vid").cumcount() < LONGEST + 3]            # three more seconds for the closing speed
+    d = d[d.groupby("vid").cumcount() < LONGEST]
     d = d[d.groupby("vid")["vid"].transform("size") >= 30]
     w = watch(d, LONGEST)
     car = d.groupby("vid")[["label", "scenario", "group"]].first().reindex(w.vid)
@@ -65,7 +65,7 @@ def simulated_cars(name, seeds):
 
 
 def simulated_places(unseen=True):
-    """road -> fit (seeds 0 to 4) and test (seeds 35 to 39), relative to the unlabelled cars of seeds 0 to 4"""
+    """road -> fit (seeds 0 to 4) and test (seeds 40 to 44), relative to the unlabelled cars of seeds 0 to 4"""
     new = simulated_cars(UNSEEN, UNSEEN_SEEDS) if unseen else None
     out = {}
     for name, country in SIMULATED.items():
@@ -84,7 +84,10 @@ def simulated_places(unseen=True):
 # UAH DriveSet
 
 def uah_places():
-    """driver -> fit (the five other drivers) and test (this driver); every trip is cut into pieces of two minutes"""
+    """
+    driver -> fit (the five other drivers) and test (this driver), relative to the five others.
+    Every trip is cut into pieces of two minutes.
+    """
     d = pd.read_csv(clean_table("uah"))
     d = d[d["label"].isin(["aggressive", "normal"]) & (d["speed_kmh"] >= MOVING_KMH)].assign(traffic_kmh=np.nan)
     d["vid"] = d["vid"] + "@" + (d["t"] // 120).astype(int).astype(str)
@@ -92,11 +95,15 @@ def uah_places():
     w = watch(d, LONGEST)
     car = d.groupby("vid")[["label", "scenario", "group"]].first().reindex(w.vid)
     road = car["scenario"].to_numpy().astype(str)
-    cars = dict(inputs=relative(w.inputs, w.seconds, road, np.ones(len(road), bool), least=20), danger=w.danger,
+    cars = dict(inputs=w.inputs, danger=w.danger,
                 seconds=np.minimum(w.seconds, LONGEST), highway=w.highway,
                 aggressive=(car["label"] == "aggressive").to_numpy(), group=car["group"].to_numpy().astype(str))
-    return {f"uah_{v}": dict(kind="uah", country="UAH", fit=take(cars, cars["group"] != v),
-                             test=take(cars, cars["group"] == v)) for v in np.unique(cars["group"])}
+    out = {}
+    for v in np.unique(cars["group"]):
+        others = cars["group"] != v
+        local = {**cars, "inputs": relative(w.inputs, w.seconds, road, others, least=20)}
+        out[f"uah_{v}"] = dict(kind="uah", country="UAH", fit=take(local, others), test=take(local, ~others))
+    return out
 
 
 # traffic without labels
@@ -123,7 +130,7 @@ def judged_half(d):
 
 
 def recorded_cars(d, nearest=None):
-    """cars judged on the first half of their track and checked on the second"""
+    """cars judged on the first half of their track and checked on the second, inputs not yet relative; adds place (class)"""
     d = halves(d)
     first = d["k"] < d["n"] // 2
     later = breaks_rule(d)[~first].groupby(d["vid"][~first]).mean() >= 0.5
@@ -132,8 +139,7 @@ def recorded_cars(d, nearest=None):
     w = watch(seen, longest, nearest)
     car = d.groupby("vid").first().reindex(w.vid)
     kind = car["vclass"].to_numpy().astype(str) if "vclass" in car else np.full(len(car), "car")
-    return dict(inputs=relative(w.inputs, w.seconds, kind, np.ones(len(kind), bool)), danger=w.danger,
-                seconds=np.minimum(w.seconds, longest), highway=w.highway,
+    return dict(inputs=w.inputs, danger=w.danger, seconds=np.minimum(w.seconds, longest), highway=w.highway, place=kind,
                 aggressive=later.reindex(w.vid).to_numpy().astype(bool), group=car["group"].to_numpy().astype(str))
 
 
@@ -169,13 +175,34 @@ def nearest_vehicles(name):
     return pd.read_csv(clean_table("ahead_" + name), dtype={"vid": str}) if name in POSITIONS else None
 
 
+def _relative_to(cars, reference):
+    cars = {**cars, "inputs": relative(cars["inputs"], cars["seconds"], cars["place"], reference)}
+    return {k: v for k, v in cars.items() if k != "place"}
+
+
 def recorded_place(name):
+    """fit and test cars, relative to the unlabelled fitting cars"""
     cars = recorded_cars(read_recording(name), nearest_vehicles(name))
     fit = fitting_half(name, cars["group"])
+    cars = _relative_to(cars, fit)
     return dict(kind="recorded", country="", fit=take(cars, fit), test=take(cars, ~fit))
 
 
 def later_ngsim(name):
-    """minutes of US 101 and I 80 after the ones used for fitting: test cars only"""
-    d = pd.read_csv(clean_table(name))
-    return recorded_cars(d.assign(group="later"))
+    """minutes of US 101 and I 80 after the ones used for fitting: test cars only, relative to the fitting cars"""
+    known = recorded_cars(read_recording(LATER[name]))
+    known = take(known, fitting_half(LATER[name], known["group"]))
+    new = recorded_cars(pd.read_csv(clean_table(name)).assign(group="later"))
+    longest = max(c["inputs"].shape[1] for c in (known, new))
+    cars = join([_longer(known, longest), _longer(new, longest)])
+    reference = cars["group"] != "later"
+    return take(_relative_to(cars, reference), ~reference)
+
+
+def _longer(cars, seconds):
+    """the same cars with empty seconds added at the end"""
+    more = {}
+    for k in ("inputs", "danger"):
+        x = cars[k]
+        more[k] = np.concatenate([x, np.zeros((len(x), seconds - x.shape[1]) + x.shape[2:], x.dtype)], 1)
+    return {**cars, **more}

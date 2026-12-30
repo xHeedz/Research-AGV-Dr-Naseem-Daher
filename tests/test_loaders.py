@@ -22,7 +22,7 @@ def test_uah_trips(tmp_path):
 def test_ngsim_formats(tmp_path, header):
     path = make_ngsim(str(tmp_path / ("n.csv" if header else "n.txt")), header=header)
     d = ngsim.trajectories(ngsim.read_raw(path, "us-101" if header else None, minutes=1))
-    assert d["t"].max() <= 60 and d["speed"].between(0, 40).all() and (d["gap"] >= 0).all()
+    assert d["t"].max() <= 60 and d["speed"].dropna().between(0, 40).all() and (d["gap"] >= 0).all()
     gap = d.loc[(d["lane"] == 2) & (d["gap"] > 0), "gap"]
     assert gap.median() == pytest.approx((60 - 15) * 0.3048, rel=0.5)
 
@@ -54,7 +54,7 @@ def test_pneuma_gap_to_car_ahead_in_cone():
     ps = pneuma.per_second(raw)
     g = ps[(ps["vehicle_id"] == 1) & (ps["t"] == 5)]["gap_m"].iloc[0]
     assert np.isclose(g, 20.0 - 4.5)                     # centre distance minus half of two 4.5 m cars
-    assert (ps.loc[ps["vehicle_id"] == 2, "gap_m"] == 0).all()   # nobody ahead of car 2
+    assert (ps.loc[ps["vehicle_id"] == 2, "gap_m"].iloc[1:] == 0).all()   # nobody ahead of car 2
     assert (ps["wave_m"] == 0).all()
 
 
@@ -84,7 +84,7 @@ def test_highd_gap_wave_speed(tmp_path):
     # right: leader rear 130 + 30t, own front 100 + 30t + 4.5 -> 25.5 m; centre y 22.0 in lane 20..23.5 (21.75) -> 0.25
     assert np.allclose(v1["gap_m"], 25.5) and np.allclose(v1["wave_m"], 0.25) and np.allclose(v1["speed_kmh"], 108.0)
     # left: own front 500 - 25t, leader rear 470 - 25t + 4 -> 26 m; centre y 10.0 in lane 8.5..12 (10.25) -> 0.25
-    assert np.allclose(v3["gap_m"], 26.0) and np.allclose(v3["wave_m"], 0.25) and np.allclose(v3["accel"], 0.0)
+    assert np.allclose(v3["gap_m"], 26.0) and np.allclose(v3["wave_m"], 0.25) and np.allclose(v3["accel"].iloc[1:], 0.0)
     assert (ps.loc[ps["vehicle_id"].isin(["01_2", "01_4"]), "gap_m"] == 0).all()   # leaders: no car ahead
 
 
@@ -113,7 +113,7 @@ def test_simulation_log():
     t = np.round(np.arange(200) * 0.1, 1)
     log = pd.DataFrame({"t": t, "speed_ms": 10 + t, "gap_m": 20.0, "lat_m": -0.3, "lane": 0, "edge": "hw1"})
     d = simulated_per_second(log)
-    assert np.allclose(np.diff(d["t"]), 1) and np.allclose(d["accel"].iloc[2:-2], 1) and np.allclose(d["wave_m"], 0.3)
+    assert np.allclose(np.diff(d["t"]), 1) and np.isnan(d["accel"].iloc[0]) and np.allclose(d["accel"].iloc[1:], 1) and np.allclose(d["wave_m"], 0.3)
 
 
 def test_cleaning_rules():

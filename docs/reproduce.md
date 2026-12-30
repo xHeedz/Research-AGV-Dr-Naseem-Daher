@@ -37,7 +37,7 @@ Each script prints its results and writes them to `results/`.
 | Section VI.A | `unchanged_models.py` | `unchanged_models.csv`, `unchanged_models_cues.csv` | UAH, simulation, highD |
 | Sections VI.B to VI.D | `transfer_model.py` | `transfer_levels.csv`, `transfer_labelled_drivers.csv`, `transfer_real_drivers.csv` | simulation, UAH |
 | Table III | `complete_model/inputs.py` | list of the 22 inputs | none |
-| Tables IV and V | `evaluate_complete_model.py` | `complete_model.csv`, `complete_model_gains.csv` | all |
+| Tables IV and V | `evaluate_complete_model.py` | `complete_model.csv`, `complete_model_gains.csv`, `complete_model_intervals.csv` | all |
 | Section VI.E, fitted weights | `fitted_weights.py` | `complete_model_weights.csv` | all |
 | Section VI.E, boosted trees; Section VI.F | `car_reports.py` | `boosted_trees.csv`, `reports.csv`, `report_example.csv` | simulation, highD, exiD, inD, rounD, Delhi and Noida |
 | Section VI.G, earlier version with 19 inputs | `evaluate_complete_model.py` | `complete_model.csv` | simulation, NGSIM |
@@ -58,18 +58,18 @@ The stored agents in `models/agents/` produced the results of the paper. `python
 |---|---|---|
 | UAH DriveSet | the five other drivers | the driver left out |
 | Simulation, Sections VI.B to VI.D | seeds 0 to 6 | seeds 15 to 19 |
-| Simulation, Tables IV and V | seeds 0 to 4 for the fit, 5 and 6 for choices | seeds 35 to 39 |
+| Simulation, Tables IV and V | seeds 0 to 4 for the fit, 5 and 6 for choices | seeds 40 to 44 |
 | highD, exiD, inD, rounD | half of the recordings | the other half |
 | pNEUMA | drones 1 to 9 | drone 10 |
 | Delhi and Noida | DEL_4, NDA_1 | DEL_5, NDA_2 |
 | US 101 and I 80 | the first 5 and 15 minutes | 40 and 30 later minutes, other vehicles |
-| Braunschweig | half of the quarters of an hour | the other half, scored once |
+| Braunschweig | half of the quarters of an hour | the other half |
 
-The test halves of the real recordings were scored several times during the development, so results on them may be optimistic. Only the simulated seeds 35 to 39 and Braunschweig were unseen when the final version was fixed.
+The test halves of the real recordings were scored several times during the development, so results on them may be optimistic. Afterwards the inputs were limited to the present and the past seconds, all models and agents were fitted again without any other change, and every place was scored once more. Braunschweig had been scored once before this correction. Only the simulated seeds 40 to 44 were unseen when the final version was fixed.
 
 ## 6. Random numbers
 
-Simulations, resampling and training use fixed seeds. The intervals come from 2,000 resamples of whole trips (UAH), of cars (Table IV) or of quarters of an hour (Braunschweig).
+Simulations, resampling and training use fixed seeds. The intervals come from 2,000 resamples of whole trips (UAH), of cars (Table IV), of whole recordings (inD and rounD) or of quarters of an hour (Braunschweig).
 
 ## 7. Unpublished tables
 

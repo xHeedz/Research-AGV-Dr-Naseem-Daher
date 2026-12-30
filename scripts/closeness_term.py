@@ -41,7 +41,7 @@ def windows(d):
     while start + 10 <= t[-1]:
         inside = (t >= start) & (t < start + 10)
         if inside.sum() >= 6:
-            rows.append(x[inside].mean(0))
+            rows.append(np.nanmean(x[inside], axis=0))
         start += 5
     out = pd.DataFrame(rows, columns=TERMS + ["speed_kmh"])
     return out[out["speed_kmh"] >= 5]
@@ -50,7 +50,7 @@ def windows(d):
 def score(w, alpha):
     closeness = alpha * w["metres"] + (1 - alpha) * w["seconds"]
     x = np.c_[w["speed"], w["acceleration"], closeness, w["lane offset"]]
-    return np.minimum(100 * x @ FIRST_WEIGHTS, 100)
+    return pd.Series(np.minimum(100 * x @ FIRST_WEIGHTS, 100), index=w.index)
 
 
 def uah_windows():

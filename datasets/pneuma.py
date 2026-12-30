@@ -11,6 +11,8 @@ can be the vehicle ahead but are not scored.
 import numpy as np
 import pandas as pd
 
+from datasets.past import acceleration
+
 LENGTH_M = {"Car": 4.5, "Taxi": 4.5, "Medium Vehicle": 6.5, "Heavy Vehicle": 10.0, "Bus": 12.0, "Motorcycle": 2.0}
 SCORED = ("Car", "Taxi", "Medium Vehicle", "Heavy Vehicle", "Bus")
 EARTH_R = 6371000.0
@@ -37,27 +39,28 @@ def read_raw(path):
 
 
 def per_second(raw, cone_lat_m=1.6, heading_tol_deg=30.0, lookahead_m=100.0, density_r_m=50.0):
-    """one row per vehicle and second, with the number of vehicles within 50 m"""
+    """
+    One row per vehicle and second, with the number of vehicles within 50 m.
+
+    The heading is the direction of the last movement of more than 0.25 m in a second. Before it, the gap is unknown and
+    the vehicle does not count as ahead of others. An optional column `moved` (the vehicle has driven so far) leaves
+    out parked vehicles.
+    """
     d = raw[np.isclose(raw["t"] % 1.0, 0.0, atol=0.021) | np.isclose(raw["t"] % 1.0, 1.0, atol=0.021)].copy()
     d["t"] = np.round(d["t"])
     d = d.drop_duplicates(["vehicle_id", "t"]).sort_values(["vehicle_id", "t"])
     g = d.groupby("vehicle_id", sort=False)
-    d["v_s"] = g["speed_kmh"].transform(lambda s: s.rolling(3, center=True, min_periods=1).mean()) / 3.6
-
-    acc = np.zeros(len(d))
-    tt_all, vv_all = d["t"].to_numpy(), d["v_s"].to_numpy()
-    for ix in d.groupby("vehicle_id", sort=False).indices.values():
-        if len(ix) > 2:
-            acc[ix] = np.gradient(vv_all[ix], tt_all[ix])
-    d["accel"] = np.clip(acc, -9.0, 9.0)
-    # heading from the movement over 2 s; a vehicle at rest keeps its last heading
-    dx = g["x"].shift(-1) - g["x"].shift(1)
-    dy = g["y"].shift(-1) - g["y"].shift(1)
-    head = np.arctan2(dy, dx).where(np.hypot(dx, dy) > 0.5)
-    d["heading"] = head.groupby(d["vehicle_id"]).transform(lambda s: s.ffill().bfill())
+    accel, time, speed = np.full(len(d), np.nan), d["t"].to_numpy(), d["speed_kmh"].to_numpy(float) / 3.6
+    for ix in g.indices.values():
+        accel[ix] = acceleration(speed[ix], time[ix])
+    d["accel"] = accel
+    dx, dy = g["x"].diff(), g["y"].diff()
+    moved = d["moved"].to_numpy(bool) if "moved" in d else np.ones(len(d), bool)
+    heading = np.arctan2(dy, dx).where((np.hypot(dx, dy) > 0.25) & moved)
+    d["heading"], d["moved"] = heading.groupby(d["vehicle_id"]).ffill(), moved
     d["length"] = d["type"].map(LENGTH_M).fillna(4.5)
 
-    gap = np.zeros(len(d))
+    gap = np.full(len(d), np.nan)
     dens = np.zeros(len(d))
     idx = np.arange(len(d))
     for _, rows in d.groupby("t").indices.items():
@@ -74,11 +77,13 @@ def per_second(raw, cone_lat_m=1.6, heading_tol_deg=30.0, lookahead_m=100.0, den
         j = lon_c.argmin(axis=1)
         has = np.isfinite(lon_c[np.arange(len(sub)), j])
         bumper = lon_c[np.arange(len(sub)), j] - (L + L[j]) / 2
-        gap[idx[rows]] = np.where(has, np.clip(bumper, 0.1, None), 0.0)
-        dens[idx[rows]] = (np.hypot(DX, DY) <= density_r_m).sum(axis=1) - 1
+        gap[idx[rows]] = np.where(ok, np.where(has, np.clip(bumper, 0.1, None), 0.0), np.nan)
+        near = (np.hypot(DX, DY) <= density_r_m) & sub["moved"].to_numpy()[None, :]
+        np.fill_diagonal(near, False)
+        dens[idx[rows]] = near.sum(axis=1)
     d["gap_m"] = gap
     d["density_50m"] = dens
-    out = pd.DataFrame({"t": d["t"], "vehicle_id": d["vehicle_id"], "type": d["type"], "speed_kmh": d["v_s"] * 3.6,
+    out = pd.DataFrame({"t": d["t"], "vehicle_id": d["vehicle_id"], "type": d["type"], "speed_kmh": d["speed_kmh"],
                         "accel": d["accel"], "gap_m": d["gap_m"], "wave_m": 0.0, "density_50m": d["density_50m"],
                         "label": "unlabelled"})
     return out.reset_index(drop=True)

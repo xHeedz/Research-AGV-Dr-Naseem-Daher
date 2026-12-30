@@ -21,7 +21,7 @@ recordings of Delhi and Noida.
 Writes one table per run, one row per vehicle and second, to data/simulated/<set>/:
     us, germany, india, lebanon   seeds 0 to 9
     fresh                         seeds 10 to 19 of all roads except beirut (Sections VI.B to VI.D use 15 to 19)
-    unseen                        seeds 35 to 39 of all roads (Tables IV and V)
+    unseen                        seeds 40 to 44 of all roads (Tables IV and V)
 """
 import argparse
 import os
@@ -71,7 +71,7 @@ US = [("highway", "low"), ("highway", "medium"), ("jam", "jam"), ("urban", "medi
       ("roundabout", "medium"), ("weather", "medium")]
 GERMANY, INDIAN, LEBANON = [("autobahn", "medium")], [("india", "medium"), ("indiajn", "medium")], [("beirut", "dense")]
 SETS = {"us": (US, range(10)), "germany": (GERMANY, range(10)), "india": (INDIAN, range(10)), "lebanon": (LEBANON, range(10)),
-        "fresh": (US + GERMANY + INDIAN, range(10, 20)), "unseen": (US + GERMANY + INDIAN + LEBANON, range(35, 40))}
+        "fresh": (US + GERMANY + INDIAN, range(10, 20)), "unseen": (US + GERMANY + INDIAN + LEBANON, range(40, 45))}
 BEIRUT_MIX = {"conservative": 0.10, "normal": 0.45, "aggressive": 0.45}
 BEIRUT_ALL = dict(lcCooperative=0.5)
 BEIRUT_MIN_GAP, BEIRUT_LC_SIGMA, BEIRUT_N, BEIRUT_BLOCK = 1.5, 0.5, 4, 150.0

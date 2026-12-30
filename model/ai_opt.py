@@ -48,6 +48,12 @@ def terms(trip, c):
                  np.minimum(np.abs(offset) / c["lane scale"], 1)]
 
 
+def count(event, signal):
+    """number of seconds with the event; seconds without the signal count like the average of the others"""
+    known = ~np.isnan(signal)
+    return event[known].mean() * len(event) if known.any() else np.nan
+
+
 def inputs(windows, trips, c=CONSTANTS):
     """(windows, 9): means of the four terms, memory, shares over the limit and below the headway, brakes, accelerations"""
     out = np.full((len(windows), 9), np.nan)
@@ -68,7 +74,8 @@ def inputs(windows, trips, c=CONSTANTS):
             memory = 100 * (mean * WEIGHTS).sum() / max(((weight > 0) * WEIGHTS).sum(), 1e-9)
             n, o = known[now].sum(0), over[now][~np.isnan(over[now])]
             out[i] = np.r_[np.where(n > 0, x[now].sum(0) / np.maximum(n, 1), np.nan), memory, o.mean() if len(o) else np.nan,
-                           close[now].mean(), (a[now] < -c["hard brake"] * G).sum(), (a[now] > c["hard acceleration"] * G).sum()]
+                           close[now].mean(), count(a[now] < -c["hard brake"] * G, a[now]),
+                           count(a[now] > c["hard acceleration"] * G, a[now])]
     return out
 
 

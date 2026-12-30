@@ -1,71 +1,71 @@
 road,country,model,level,seeds,cars,auc,balanced_accuracy
-German autobahn,Germany,index,L0,choice,1069,0.9430,0.7939
-German autobahn,Germany,index,L1,choice,1069,0.9430,0.9121
-German autobahn,Germany,index,L2,choice,1069,0.9430,0.9188
-German autobahn,Germany,transfer,L0,choice,1069,0.9739,0.9522
-German autobahn,Germany,transfer,L1,choice,1069,0.9768,0.9543
-German autobahn,Germany,transfer,L2,choice,1069,0.9768,0.9543
-German autobahn,Germany,transfer,L3,choice,1069,0.9829,0.9549
-"highway, light traffic",US,index,L0,choice,486,0.9508,0.8731
-"highway, light traffic",US,index,L1,choice,486,0.9508,0.8881
-"highway, light traffic",US,index,L2,choice,486,0.9508,0.8779
-"highway, light traffic",US,transfer,L0,choice,486,0.9615,0.8359
-"highway, light traffic",US,transfer,L1,choice,486,0.9677,0.9031
-"highway, light traffic",US,transfer,L2,choice,486,0.9677,0.9130
-"highway, light traffic",US,transfer,L3,choice,486,0.9677,0.9130
-"highway, medium traffic",US,index,L0,choice,969,0.9753,0.9145
-"highway, medium traffic",US,index,L1,choice,969,0.9753,0.9226
-"highway, medium traffic",US,index,L2,choice,969,0.9753,0.9243
-"highway, medium traffic",US,transfer,L0,choice,969,0.9917,0.9741
-"highway, medium traffic",US,transfer,L1,choice,969,0.9936,0.9726
-"highway, medium traffic",US,transfer,L2,choice,969,0.9936,0.9733
-"highway, medium traffic",US,transfer,L3,choice,969,0.9936,0.9733
-Indian arterial,India,index,L0,choice,1382,0.8624,0.7468
-Indian arterial,India,index,L1,choice,1382,0.8705,0.7824
-Indian arterial,India,index,L2,choice,1382,0.8705,0.7896
-Indian arterial,India,transfer,L0,choice,1382,0.9626,0.7108
-Indian arterial,India,transfer,L1,choice,1382,0.9811,0.7621
-Indian arterial,India,transfer,L2,choice,1382,0.9811,0.9406
-Indian arterial,India,transfer,L3,choice,1382,0.9819,0.9358
-Indian junction,India,index,L0,choice,292,0.9346,0.6141
-Indian junction,India,index,L1,choice,292,0.9111,0.8305
-Indian junction,India,index,L2,choice,292,0.9111,0.8356
-Indian junction,India,transfer,L0,choice,292,0.9268,0.7912
-Indian junction,India,transfer,L1,choice,292,0.9470,0.6069
-Indian junction,India,transfer,L2,choice,292,0.9470,0.8856
-Indian junction,India,transfer,L3,choice,292,0.9682,0.9230
-"highway, jam",US,index,L0,choice,1785,0.9718,0.9337
-"highway, jam",US,index,L1,choice,1785,0.9718,0.9515
-"highway, jam",US,index,L2,choice,1785,0.9718,0.9515
-"highway, jam",US,transfer,L0,choice,1785,0.9971,0.9807
-"highway, jam",US,transfer,L1,choice,1785,0.9985,0.9838
-"highway, jam",US,transfer,L2,choice,1785,0.9985,0.9885
-"highway, jam",US,transfer,L3,choice,1785,0.9985,0.9885
-merge,US,index,L0,choice,1223,0.9765,0.9313
-merge,US,index,L1,choice,1223,0.9765,0.9542
-merge,US,index,L2,choice,1223,0.9765,0.9547
-merge,US,transfer,L0,choice,1223,0.9959,0.9948
-merge,US,transfer,L1,choice,1223,0.9958,0.9954
-merge,US,transfer,L2,choice,1223,0.9958,0.9959
-merge,US,transfer,L3,choice,1223,0.9958,0.9959
+German autobahn,Germany,index,L0,choice,1069,0.9470,0.8004
+German autobahn,Germany,index,L1,choice,1069,0.9470,0.9192
+German autobahn,Germany,index,L2,choice,1069,0.9470,0.9188
+German autobahn,Germany,transfer,L0,choice,1069,0.9826,0.9556
+German autobahn,Germany,transfer,L1,choice,1069,0.9859,0.9572
+German autobahn,Germany,transfer,L2,choice,1069,0.9859,0.9567
+German autobahn,Germany,transfer,L3,choice,1069,0.9945,0.9687
+"highway, light traffic",US,index,L0,choice,486,0.9521,0.8756
+"highway, light traffic",US,index,L1,choice,486,0.9521,0.8907
+"highway, light traffic",US,index,L2,choice,486,0.9521,0.8843
+"highway, light traffic",US,transfer,L0,choice,486,0.9619,0.8304
+"highway, light traffic",US,transfer,L1,choice,486,0.9621,0.8929
+"highway, light traffic",US,transfer,L2,choice,486,0.9621,0.9029
+"highway, light traffic",US,transfer,L3,choice,486,0.9621,0.9029
+"highway, medium traffic",US,index,L0,choice,969,0.9743,0.9197
+"highway, medium traffic",US,index,L1,choice,969,0.9743,0.9245
+"highway, medium traffic",US,index,L2,choice,969,0.9743,0.9218
+"highway, medium traffic",US,transfer,L0,choice,969,0.9926,0.9779
+"highway, medium traffic",US,transfer,L1,choice,969,0.9949,0.9817
+"highway, medium traffic",US,transfer,L2,choice,969,0.9949,0.9817
+"highway, medium traffic",US,transfer,L3,choice,969,0.9949,0.9817
+Indian arterial,India,index,L0,choice,1382,0.8608,0.7229
+Indian arterial,India,index,L1,choice,1382,0.8652,0.7714
+Indian arterial,India,index,L2,choice,1382,0.8652,0.7849
+Indian arterial,India,transfer,L0,choice,1382,0.9584,0.7749
+Indian arterial,India,transfer,L1,choice,1382,0.9798,0.7440
+Indian arterial,India,transfer,L2,choice,1382,0.9798,0.9308
+Indian arterial,India,transfer,L3,choice,1382,0.9789,0.9308
+Indian junction,India,index,L0,choice,290,0.8726,0.5635
+Indian junction,India,index,L1,choice,290,0.8636,0.7549
+Indian junction,India,index,L2,choice,290,0.8636,0.7801
+Indian junction,India,transfer,L0,choice,290,0.8651,0.7710
+Indian junction,India,transfer,L1,choice,290,0.9332,0.6254
+Indian junction,India,transfer,L2,choice,290,0.9332,0.8558
+Indian junction,India,transfer,L3,choice,290,0.9589,0.8449
+"highway, jam",US,index,L0,choice,1862,0.9576,0.9264
+"highway, jam",US,index,L1,choice,1862,0.9576,0.9492
+"highway, jam",US,index,L2,choice,1862,0.9576,0.9489
+"highway, jam",US,transfer,L0,choice,1862,0.9982,0.9862
+"highway, jam",US,transfer,L1,choice,1862,0.9996,0.9922
+"highway, jam",US,transfer,L2,choice,1862,0.9996,0.9925
+"highway, jam",US,transfer,L3,choice,1862,0.9996,0.9925
+merge,US,index,L0,choice,1223,0.9635,0.9272
+merge,US,index,L1,choice,1223,0.9635,0.9521
+merge,US,index,L2,choice,1223,0.9635,0.9547
+merge,US,transfer,L0,choice,1223,0.9879,0.9855
+merge,US,transfer,L1,choice,1223,0.9876,0.9887
+merge,US,transfer,L2,choice,1223,0.9876,0.9912
+merge,US,transfer,L3,choice,1223,0.9876,0.9912
 roundabout,US,index,L0,choice,364,0.9999,0.9514
-roundabout,US,index,L1,choice,364,0.9999,0.9880
+roundabout,US,index,L1,choice,364,0.9999,0.9914
 roundabout,US,index,L2,choice,364,0.9999,0.9861
 roundabout,US,transfer,L0,choice,364,1.0000,1.0000
-roundabout,US,transfer,L1,choice,364,1.0000,0.9914
-roundabout,US,transfer,L2,choice,364,1.0000,0.9983
-roundabout,US,transfer,L3,choice,364,1.0000,0.9983
-city,US,index,L0,choice,468,0.9839,0.6719
-city,US,index,L1,choice,468,0.9839,0.9135
-city,US,index,L2,choice,468,0.9839,0.9316
-city,US,transfer,L0,choice,468,0.9997,0.9921
-city,US,transfer,L1,choice,468,0.9980,0.9866
-city,US,transfer,L2,choice,468,0.9980,0.9908
-city,US,transfer,L3,choice,468,0.9980,0.9908
-bad weather,US,index,L0,choice,1005,0.9594,0.8713
-bad weather,US,index,L1,choice,1005,0.9594,0.9023
-bad weather,US,index,L2,choice,1005,0.9594,0.8956
-bad weather,US,transfer,L0,choice,1005,0.9912,0.9799
-bad weather,US,transfer,L1,choice,1005,0.9911,0.9644
-bad weather,US,transfer,L2,choice,1005,0.9911,0.9669
-bad weather,US,transfer,L3,choice,1005,0.9911,0.9669
+roundabout,US,transfer,L1,choice,364,1.0000,0.9949
+roundabout,US,transfer,L2,choice,364,1.0000,1.0000
+roundabout,US,transfer,L3,choice,364,1.0000,1.0000
+city,US,index,L0,choice,468,0.9837,0.6771
+city,US,index,L1,choice,468,0.9837,0.9202
+city,US,index,L2,choice,468,0.9837,0.9316
+city,US,transfer,L0,choice,468,0.9996,0.9921
+city,US,transfer,L1,choice,468,0.9986,0.9906
+city,US,transfer,L2,choice,468,0.9986,0.9933
+city,US,transfer,L3,choice,468,0.9986,0.9933
+bad weather,US,index,L0,choice,1005,0.9577,0.8549
+bad weather,US,index,L1,choice,1005,0.9577,0.8914
+bad weather,US,index,L2,choice,1005,0.9577,0.8895
+bad weather,US,transfer,L0,choice,1005,0.9906,0.9716
+bad weather,US,transfer,L1,choice,1005,0.9942,0.9749
+bad weather,US,transfer,L2,choice,1005,0.9942,0.9767
+bad weather,US,transfer,L3,choice,1005,0.9942,0.9767

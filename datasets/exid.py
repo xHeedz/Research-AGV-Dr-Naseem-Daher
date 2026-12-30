@@ -10,6 +10,8 @@ import os
 import numpy as np
 import pandas as pd
 
+from datasets.past import acceleration
+
 SCORED = ("car", "van", "truck", "bus", "truck_bus")
 COLS = ["frame", "trackId", "lonVelocity", "latLaneCenterOffset", "leadId", "leadDHW"]
 
@@ -35,11 +37,10 @@ def per_second(root, rec):
     frames = []
     for vid, g in tr.groupby("trackId", sort=False):
         t = g["frame"].to_numpy(float) / fps
-        v = pd.Series(np.abs(g["lonVelocity"].to_numpy(float))).rolling(3, center=True, min_periods=1).mean().to_numpy()
-        accel = np.clip(np.gradient(v, t), -9.0, 9.0) if len(t) > 2 else np.zeros_like(v)
+        v = np.abs(g["lonVelocity"].to_numpy(float))
         lead = (g["leadId"].to_numpy() >= 0) & (g["leadDHW"].to_numpy() > 0)
         frames.append(pd.DataFrame({
-            "t": t, "vehicle_id": f"{rec}_{vid}", "speed_kmh": v * 3.6, "accel": accel,
+            "t": t, "vehicle_id": f"{rec}_{vid}", "speed_kmh": v * 3.6, "accel": acceleration(v, t),
             "gap_m": np.where(lead, g["leadDHW"].to_numpy(float), 0.0),
             "wave_m": np.abs(g["latLaneCenterOffset"].to_numpy(float)),
             "class": g["class"].iloc[0], "recording": rec,

@@ -1,10 +1,10 @@
 """
 The 22 inputs of the complete model (Table III of the paper), computed after every watched second.
 
-The inputs after n seconds come from the first n rows of the vehicle. Speeds are smoothed over 3 s and closing speeds are
-taken over 2 s, both centred, so the last row also draws on the second after it. The table given to `watch` holds one row per
-vehicle and second with the columns vid, t, speed_kmh, accel, gap_m, wave_m, leader, traffic_kmh, speed_limit_kmh and
-environment. A gap of 0 means that no vehicle is ahead, a missing gap that it is unknown.
+The inputs after n seconds come from the first n rows of the vehicle and never from a later one (tests/test_past_only.py).
+The table given to `watch` holds one row per vehicle and second with the columns vid, t, speed_kmh, accel, gap_m, wave_m,
+leader, traffic_kmh, speed_limit_kmh and environment. A gap of 0 means that no vehicle is ahead, a missing gap that it is
+unknown.
 """
 from dataclasses import dataclass
 
@@ -28,7 +28,7 @@ TRANSFER = INDEX + [INPUTS.index(k) for k in ("speed above the traffic", "follow
 AI_OPT = INDEX + [INPUTS.index(k) for k in ("memory of 5 min", "time 15% over the limit", "time below 0.5 s",
                                             "hard brakes", "hard accelerations")]
 COMPLETE = list(range(len(INPUTS)))
-AGENT_STATE = COMPLETE[:19]                  # the agent was trained before the last three inputs were added
+AGENT_STATE = COMPLETE[:19]                  # inputs of the model read in training the agent
 
 
 @dataclass
@@ -107,8 +107,8 @@ def watch(table, longest=120, nearest=None):
         grid(np.where(headway < 3, (headway < 1) * 1.0, np.nan)),
         grid(np.where(limit > 0, (v * 3.6 > 1.15 * limit) * 1.0, np.nan)),
         grid((headway < 0.5) * 1.0),
-        grid(60.0 * (accel < -0.19 * G)),
-        grid(60.0 * (accel > 0.12 * G)),
+        grid(np.where(np.isnan(accel), np.nan, 60.0 * (accel < -0.19 * G))),
+        grid(np.where(np.isnan(accel), np.nan, 60.0 * (accel > 0.12 * G))),
     ]))
     means[..., 5] = np.nan_to_num(means[..., 5])
     size, a90 = grid(np.abs(accel)), np.full(shape, np.nan)
@@ -116,7 +116,8 @@ def watch(table, longest=120, nearest=None):
     count = np.arange(1, longest + 1)
     for n in count:
         seen = seconds >= n
-        a90[seen, n - 1] = np.quantile(size[seen, :n], 0.9, axis=1)
+        seen &= ~np.isnan(size[:, :n]).all(1)
+        a90[seen, n - 1] = np.nanquantile(size[seen, :n], 0.9, axis=1)
     short = grid((np.where(ahead, gap / v, np.inf) < 1) * 1.0, 0.0).cumsum(1) / count
 
     now = grid(np.where(ahead, np.minimum(np.where(ahead, gap, 1) / v, 6), 6.0))
@@ -148,8 +149,8 @@ def relative(inputs, seconds, place, reference, least=50):
     Every input as its distance from the local median in units of the local interquartile range, after each second.
 
     place: the group a vehicle is compared with (road, and vehicle class in India). reference: the vehicles that give
-    the median and the range; no label is needed. With fewer than `least` reference vehicles still in view, the last
-    median and range are kept.
+    the median and the range, never those that are tested; no label is needed. With fewer than `least` reference
+    vehicles still in view, the last median and range are kept. Without any the input stays 0.
     """
     out = np.zeros_like(inputs)
     for p in np.unique(place):
@@ -157,10 +158,10 @@ def relative(inputs, seconds, place, reference, least=50):
         for n in range(inputs.shape[1]):
             seen = here & (seconds > n)
             ref = seen & reference
-            if not seen.any():
+            if not seen.any() or (median is None and not ref.any()):
                 break
             if median is None or ref.sum() >= least:
-                x = inputs[ref, n] if ref.any() else inputs[seen, n]
+                x = inputs[ref, n]
                 median = np.nanmedian(x, 0)
                 low, high = np.nanpercentile(x, [25, 75], axis=0)
                 spread = np.where(high > low, high - low, np.nanstd(x, 0))

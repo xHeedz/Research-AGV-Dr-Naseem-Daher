@@ -99,19 +99,22 @@ def real_drivers(cars, x, american):
     new = (cars["country"] == "US").to_numpy() & cars["group"].astype(int).isin(FINAL).to_numpy()
     weights = transfer.fit(x[INPUTS][american], y[american])
     z, driver = pieces["aggressive"].to_numpy(), pieces["group"].to_numpy()
-    here = transfer.relative(pieces, np.ones(len(pieces), bool))
+    of_driver = {}                           # every driver relative to the five others
+    for d in np.unique(driver):
+        of_driver[d] = transfer.log_odds(weights, transfer.relative(pieces, driver != d)[INPUTS])
     rows = []
     for name, simulated, real in (
-            ("transfer model", transfer.log_odds(weights, x[INPUTS]), transfer.log_odds(weights, here[INPUTS])),
-            ("plain index", cars["index"].to_numpy(), pieces["index"].to_numpy()),
-            ("following time below 1 s alone", cars["h"].to_numpy(), pieces["h"].to_numpy())):
-        label = np.zeros(len(z), bool)
-        for d in np.unique(driver):
-            label[driver == d] = real[driver == d] > cut_off(real[driver != d], z[driver != d])
+            ("transfer model", transfer.log_odds(weights, x[INPUTS]), of_driver),
+            ("plain index", cars["index"].to_numpy(), {d: pieces["index"].to_numpy() for d in of_driver}),
+            ("following time below 1 s alone", cars["h"].to_numpy(), {d: pieces["h"].to_numpy() for d in of_driver})):
+        label, held_out = np.zeros(len(z), bool), np.zeros(len(z))
+        for d, s in real.items():
+            held_out[driver == d] = s[driver == d]
+            label[driver == d] = s[driver == d] > cut_off(s[driver != d], z[driver != d])
         rows.append({"score": name, "simulated_cars": new.sum(),
                      "simulated_balanced_accuracy":
                          balanced_accuracy(simulated[new] > cut_off(simulated[american], y[american]), y[new]),
-                     "uah_pieces": len(z), "uah_auc": auc(real, z), "uah_balanced_accuracy": balanced_accuracy(label, z)})
+                     "uah_pieces": len(z), "uah_auc": auc(held_out, z), "uah_balanced_accuracy": balanced_accuracy(label, z)})
     save(rows, "transfer_real_drivers.csv")
 
 

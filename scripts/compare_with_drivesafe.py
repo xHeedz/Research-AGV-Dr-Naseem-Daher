@@ -45,7 +45,7 @@ def signed_acceleration(windows, trips, x):
         for trip, rows in windows.groupby("trip"):
             t, a = trips[trip]["t"], trips[trip]["accel"]
             for i, end in zip(rows.index, rows["end"]):
-                z[i, 1] = f(a[(t > end - 60) & (t <= end)]).mean()
+                z[i, 1] = np.nanmean(f(a[(t > end - 60) & (t <= end)]))
         out[name] = z
     return out
 

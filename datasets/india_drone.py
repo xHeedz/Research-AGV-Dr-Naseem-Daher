@@ -3,15 +3,18 @@ Drone trajectories of the IIT Delhi group (Ali et al., arXiv 2512.11898, doi 10.
 sections of 170 to 200 m between junctions in Delhi (DEL_4, DEL_5) and Noida (NDA_1, NDA_2), 10 Hz, mixed traffic that
 does not keep to lanes.
 
-- The road axis is the first principal axis of all positions. The direction of a vehicle is the sign of its mean speed
-  along this axis.
+- The road axis is the first principal axis of all positions. The direction of a vehicle is the side to which it has moved
+  since it was first seen, and unknown until it has moved 0.5 m.
 - Gap: bumper to bumper to the nearest vehicle ahead in the same direction whose body overlaps sideways. 0 when none is
-  within 100 m, unknown when none is seen and the end of the recorded section is less than 60 m ahead.
+  within 100 m, unknown when none is seen and the end of the recorded section is less than 60 m ahead, and unknown while
+  the own direction is. Vehicles of unknown direction can be the vehicle ahead.
 - The lane offset is unknown. The speed limit is 50 km/h.
 - Pedestrians are left out. Bicycles, buses and commercial vehicles can be the vehicle ahead but are not scored.
 """
 import numpy as np
 import pandas as pd
+
+from datasets.past import acceleration
 
 LIMIT_KMH = 50.0
 SCORED = {"Car": "car", "Motorcycle": "moto", "Tuk-Tuk": "auto"}
@@ -45,10 +48,11 @@ def _on_road_axis(path):
     axis = np.linalg.svd(xy - centre, full_matrices=False)[2][0]
     d["s"] = (xy - centre) @ axis
     d["d"] = (xy - centre) @ np.array([-axis[1], axis[0]])
-    d["sec"] = np.round(d["time"]).astype(int)
-    d = d.loc[(d["time"] - d["sec"]).abs().groupby([d["tid"], d["sec"]]).idxmin()].sort_values(["tid", "sec"])
-    d["direction"] = np.sign(d.groupby("tid")["s"].transform(lambda x: x.diff().mean())).fillna(1.0)
-    return d
+    d = d.sort_values(["tid", "time"])
+    moved = d["s"] - d.groupby("tid")["s"].transform("first")
+    d["direction"] = np.sign(moved).where(moved.abs() >= 0.5).groupby(d["tid"]).ffill()
+    d["sec"] = np.ceil(d["time"] - 1e-3).astype(int)         # the latest frame, at most 0.15 s before the second
+    return d[d["sec"] - d["time"] <= 0.15].drop_duplicates(["tid", "sec"], keep="last")
 
 
 def _vehicle_id(group, d):
@@ -59,39 +63,35 @@ def positions(path, group):
     """positions of all road users for complete_model/vehicle_ahead.py; the road axis is the x axis"""
     d = _on_road_axis(path)
     return pd.DataFrame({"vid": _vehicle_id(group, d), "t": d["sec"].astype(float), "x": d["s"], "y": d["d"],
-                         "heading": np.where(d["direction"] > 0, 0.0, np.pi), "kind": d["type"]})
+                         "heading": d["direction"].map({1.0: 0.0, -1.0: np.pi}), "kind": d["type"]})
 
 
 def per_second(path, group):
     d = _on_road_axis(path)
     d["along"] = d["s"] * d["direction"]
     d["end"] = d.groupby("direction")["along"].transform("max")
-    d["speed_kmh"] = d.groupby("tid")["speed"].transform(lambda x: x.rolling(3, center=True, min_periods=1).mean())
-    accel, start = np.zeros(len(d)), 0
-    for _, g in d.groupby("tid", sort=False):
-        n = len(g)
-        if n > 2:
-            accel[start:start + n] = np.clip(np.gradient(g["speed_kmh"].to_numpy() / 3.6, g["sec"].to_numpy(float)), -9, 9)
-        start += n
+    accel, time = np.full(len(d), np.nan), d["sec"].to_numpy(float)
+    for i in d.groupby("tid", sort=False).indices.values():
+        accel[i] = acceleration(d["speed"].to_numpy()[i] / 3.6, time[i])
     gaps, traffic = np.full(len(d), np.nan), np.full(len(d), np.nan)
-    row = {k: i for i, k in enumerate(d.index)}
-    for _, g in d.groupby(["sec", "direction"]):
-        along, across, width, length, speed = (g[k].to_numpy(float) for k in ("along", "d", "width", "length", "speed_kmh"))
-        n = len(g)
-        others = (speed.sum() - speed) / (n - 1) if n > 1 else np.full(n, np.nan)
-        for i in range(n):
-            ahead = (along > along[i]) & (np.abs(across - across[i]) < (width + width[i]) / 2)
-            ahead[i] = False
+    columns = [d[k].to_numpy(float) for k in ("s", "d", "width", "length", "speed", "direction", "end")]
+    for rows in d.groupby("sec").indices.values():
+        s, across, width, length, speed, direction, end = (c[rows] for c in columns)
+        for i in np.flatnonzero(~np.isnan(direction)):
+            same = direction == direction[i]
+            if same.sum() > 1:
+                traffic[rows[i]] = (speed[same].sum() - speed[i]) / (same.sum() - 1)
+            distance = (s - s[i]) * direction[i]
+            ahead = (same | np.isnan(direction)) & (distance > 0) & (np.abs(across - across[i]) < (width + width[i]) / 2)
             if ahead.any():
-                j = np.where(ahead)[0][np.argmin(along[ahead])]
-                gap = along[j] - along[i] - (length[j] + length[i]) / 2
-                gap = max(gap, 0.1) if gap <= 100 else 0.0
-            else:
-                gap = np.nan if g["end"].iloc[i] - along[i] < 60 else 0.0
-            gaps[row[g.index[i]]], traffic[row[g.index[i]]] = gap, others[i]
+                j = np.flatnonzero(ahead)[np.argmin(distance[ahead])]
+                gap = distance[j] - (length[j] + length[i]) / 2
+                gaps[rows[i]] = max(gap, 0.1) if gap <= 100 else 0.0
+            elif end[i] - s[i] * direction[i] >= 60:
+                gaps[rows[i]] = 0.0
     out = pd.DataFrame({"vid": _vehicle_id(group, d), "group": group, "t": d["sec"].astype(float),
-                        "speed_kmh": d["speed_kmh"], "accel": accel, "gap_m": gaps, "wave_m": np.nan,
-                        "leader": (np.nan_to_num(gaps) > 0).astype(float), "traffic_kmh": traffic,
+                        "speed_kmh": d["speed"], "accel": accel, "gap_m": gaps, "wave_m": np.nan,
+                        "leader": np.where(np.isnan(gaps), np.nan, gaps > 0), "traffic_kmh": traffic,
                         "speed_limit_kmh": LIMIT_KMH, "vclass": d["type"].map(SCORED).fillna("other"),
                         "direction": d["direction"], "environment": "urban", "scenario": "india_real", "label": np.nan,
                         "source": "india_drone"})

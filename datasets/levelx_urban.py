@@ -3,8 +3,8 @@ inD (intersections) and rounD (roundabouts): drone recordings in Germany, 25 Hz,
 
 Files of recording XX: XX_recordingMeta.csv, XX_tracksMeta.csv and XX_tracks.csv. They hold neither the vehicle ahead nor
 the lanes, so the gap is measured from the positions as in pNEUMA (datasets/pneuma.py) and the lane offset is unknown.
-Pedestrians are left out. Bicycles and motorcycles can be the vehicle ahead but are not scored. Parked vehicles, slower
-than 2 km/h on their whole track, are removed.
+Pedestrians are left out. Bicycles and motorcycles can be the vehicle ahead but are not scored. A vehicle counts for others
+only once it has driven at 2 km/h, so that parked vehicles are ignored; vehicles that never do are not scored.
 """
 import glob
 import os
@@ -25,7 +25,7 @@ def recordings(root):
 
 
 def _whole_seconds(root, rec):
-    """recording description and one row per moving road user and second"""
+    """recording description and one row per road user and second; moved: it has driven so far"""
     meta = pd.read_csv(os.path.join(root, f"{rec}_recordingMeta.csv")).iloc[0]
     rate = int(round(float(meta["frameRate"])))
     kinds = pd.read_csv(os.path.join(root, f"{rec}_tracksMeta.csv"), usecols=["trackId", "class"])
@@ -34,7 +34,8 @@ def _whole_seconds(root, rec):
                     usecols=["frame", "trackId", "xCenter", "yCenter", "heading", "xVelocity", "yVelocity"])
     d = d[(d["frame"] % rate == 0) & d["trackId"].isin(kinds["trackId"])].merge(kinds, on="trackId")
     d["t"], d["speed_kmh"] = d["frame"] / rate, np.hypot(d["xVelocity"], d["yVelocity"]) * 3.6
-    return meta, d[d.groupby("trackId")["speed_kmh"].transform("max") >= PARKED_KMH]
+    d = d.sort_values(["trackId", "t"])
+    return meta, d.assign(moved=d.groupby("trackId")["speed_kmh"].cummax() >= PARKED_KMH)
 
 
 def per_second(root, rec):
@@ -43,9 +44,10 @@ def per_second(root, rec):
         return pd.DataFrame()
     raw = pd.DataFrame({"vehicle_id": d["trackId"].to_numpy(), "type": d["class"].map(TYPE).to_numpy(),
                         "t": d["t"].to_numpy(), "x": d["xCenter"].to_numpy(), "y": d["yCenter"].to_numpy(),
-                        "speed_kmh": d["speed_kmh"].to_numpy()})
+                        "speed_kmh": d["speed_kmh"].to_numpy(), "moved": d["moved"].to_numpy()})
+    drives = d.loc[d["moved"], "trackId"].unique()
     out = positions_per_second(raw)
-    out = out[out["type"].isin(SCORED)].copy()
+    out = out[out["type"].isin(SCORED) & out["vehicle_id"].isin(drives)].copy()
     limit = float(meta["speedLimit"])
     out["vehicle_id"] = rec + "_" + out["vehicle_id"].astype(str)
     out["recording"] = rec
@@ -57,4 +59,4 @@ def positions(root, rec):
     """positions of all road users for complete_model/vehicle_ahead.py"""
     d = _whole_seconds(root, rec)[1]
     return pd.DataFrame({"vid": rec + "_" + d["trackId"].astype(str), "t": d["t"], "x": d["xCenter"], "y": d["yCenter"],
-                         "heading": np.radians(d["heading"]), "kind": d["class"]})
+                         "heading": np.radians(d["heading"]).where(d["moved"]), "kind": d["class"]})

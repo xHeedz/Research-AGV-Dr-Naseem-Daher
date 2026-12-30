@@ -1,5 +1,5 @@
 difference,points,low,high
-"AI_opt minus DriveSafe, last minute",0.0078,-0.0299,0.0435
-"AI_opt minus DriveSafe, trip so far",-0.0717,-0.1325,-0.0089
-"AI_opt without memory minus DriveSafe, last minute",-0.0107,-0.0556,0.0301
-"AI_opt without memory minus DriveSafe, trip so far",-0.0902,-0.1596,-0.0190
+"AI_opt minus DriveSafe, last minute",0.0119,-0.0274,0.0485
+"AI_opt minus DriveSafe, trip so far",-0.0682,-0.1312,-0.0035
+"AI_opt without memory minus DriveSafe, last minute",-0.0028,-0.0478,0.0378
+"AI_opt without memory minus DriveSafe, trip so far",-0.0830,-0.1518,-0.0140
