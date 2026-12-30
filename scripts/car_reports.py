@@ -1,5 +1,5 @@
 """
-Section VI.F: what the complete model reports for a car, and Section VI.E: boosted trees on the same inputs.
+Section IV.F: what the complete model reports for a car, and Section IV.E: boosted trees on the same inputs.
 
     python scripts/car_reports.py
 

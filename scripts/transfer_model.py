@@ -1,5 +1,5 @@
 """
-Sections VI.B to VI.D: the transfer model on simulated roads of three countries and on the real UAH drivers.
+Sections IV.B to IV.D: the transfer model on simulated roads of three countries and on the real UAH drivers.
 
     python scripts/transfer_model.py
 

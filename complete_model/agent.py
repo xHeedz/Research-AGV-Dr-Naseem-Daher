@@ -1,5 +1,5 @@
 """
-The PPO agent that reads the complete model and decides when to give the label (Section VII of the paper).
+The PPO agent that reads the complete model and decides when to give the label (Section V of the paper).
 
 State:   log odds, their change since the last look, seconds watched, 19 inputs of the model, highest danger of the last
          10 s, type of road.

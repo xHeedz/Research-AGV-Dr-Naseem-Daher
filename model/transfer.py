@@ -1,5 +1,5 @@
 """
-The transfer model (Section VI.B): the four terms of the index and three cues that need neither a speed limit nor a lane,
+The transfer model (Section IV.B): the four terms of the index and three cues that need neither a speed limit nor a lane,
 one row per car. Its inputs are the mean terms and
 
     r     mean excess of speed over the surrounding traffic, as a share of the speed of that traffic

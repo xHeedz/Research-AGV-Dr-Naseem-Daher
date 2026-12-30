@@ -63,7 +63,7 @@ def score(job):
                                   "seconds": np.asarray(seconds, float)}))
 
     models = [("AI_opt", AI_OPT), ("transfer", TRANSFER), ("complete", COMPLETE)]
-    if name in data.LATER:                   # Section VI.G: the version before the inputs of the vehicle ahead
+    if name in data.LATER:                   # earlier version, not in the paper
         models.append(("complete, first 19 inputs", AGENT_STATE))
     for model, columns in models:
         w = fit.fit_complete(simulated, local, columns)

@@ -1,5 +1,5 @@
 """
-Section IV.B: one learned curve per input, which suggested the shapes of the speed and acceleration terms.
+Section III.B: one learned curve per input, which suggested the shapes of the speed and acceleration terms.
 
     python scripts/learned_curves.py
 

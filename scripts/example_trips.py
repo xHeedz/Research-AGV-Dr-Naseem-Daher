@@ -1,5 +1,5 @@
 """
-Section IV.A: the index of whole UAH motorway trips, split into the points of its four terms.
+Section III.A: the index of whole UAH motorway trips, split into the points of its four terms.
 
     python scripts/example_trips.py
 

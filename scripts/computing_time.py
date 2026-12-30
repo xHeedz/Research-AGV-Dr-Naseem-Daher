@@ -1,5 +1,5 @@
 """
-Section VII: computing time of one score and of one decision of the agent, on one processor core.
+Section V: computing time of one score and of one decision of the agent, on one processor core.
 
     python scripts/computing_time.py
 """

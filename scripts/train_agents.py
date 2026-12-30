@@ -1,5 +1,5 @@
 """
-Trains the PPO agents of Section VII.
+Trains the PPO agents of Section V.
 
     python scripts/train_agents.py [--workers 4]
 

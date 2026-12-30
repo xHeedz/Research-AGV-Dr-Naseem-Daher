@@ -1,5 +1,5 @@
 """
-The index of Section IV of the paper:
+The index of Section III of the paper:
 
     AI = 100 (0.35 v^2 + 0.15 a + 0.40 g^2 + 0.10 l)
 

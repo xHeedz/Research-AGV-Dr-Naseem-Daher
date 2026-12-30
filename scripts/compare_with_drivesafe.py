@@ -1,5 +1,5 @@
 """
-Table II and the related numbers of Sections IV and V: the index, AI_opt and DriveSafe on unseen UAH drivers.
+Table II and the related numbers of Section III: the index, AI_opt and DriveSafe on unseen UAH drivers.
 
     python scripts/compare_with_drivesafe.py
 

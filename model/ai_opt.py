@@ -1,5 +1,5 @@
 """
-The optimised index AI_opt (Section V of the paper): a logistic regression on the four terms of the index over the last
+The optimised index AI_opt (Section III.C of the paper): a logistic regression on the four terms of the index over the last
 60 s, a memory of the whole trip and four cues taken from the DriveSafe rules.
 
 Every constant can be changed, which scripts/index_constants.py does one at a time.

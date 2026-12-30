@@ -1,5 +1,5 @@
 """
-Every constant of the index and of AI_opt, changed one at a time (Section IV.A of the paper).
+Every constant of the index and of AI_opt, changed one at a time (Section III.A of the paper).
 
     python scripts/index_constants.py
 

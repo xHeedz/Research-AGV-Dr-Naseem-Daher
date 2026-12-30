@@ -1,5 +1,5 @@
 """
-Section IV.A: is closeness measured in metres, in seconds, or as a mix?
+Section III.A: is closeness measured in metres, in seconds, or as a mix?
 
     python scripts/closeness_term.py
 

@@ -1,5 +1,5 @@
 """
-The fitted weights of the complete model, one column per place (Section VI.E).
+The fitted weights of the complete model, one column per place (Section IV.E).
 
     python scripts/fitted_weights.py
 

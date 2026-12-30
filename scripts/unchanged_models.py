@@ -1,5 +1,5 @@
 """
-Section VI.A: three models fitted on the six UAH drivers and applied without change to other traffic.
+Section IV.A: three models fitted on the six UAH drivers and applied without change to other traffic.
 
     python scripts/unchanged_models.py
 

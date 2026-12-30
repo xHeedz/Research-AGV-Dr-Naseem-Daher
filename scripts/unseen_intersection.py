@@ -1,5 +1,5 @@
 """
-Section VI.G: both final models on the intersection in Braunschweig, which no choice of the project had used.
+Section IV.G: both final models on the intersection in Braunschweig, which no choice of the project had used.
 
     python scripts/unseen_intersection.py
 

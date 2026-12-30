@@ -20,7 +20,7 @@ recordings of Delhi and Noida.
 
 Writes one table per run, one row per vehicle and second, to data/simulated/<set>/:
     us, germany, india, lebanon   seeds 0 to 9
-    fresh                         seeds 10 to 19 of all roads except beirut (Sections VI.B to VI.D use 15 to 19)
+    fresh                         seeds 10 to 19 of all roads except beirut (Sections IV.B to IV.D use 15 to 19)
     unseen                        seeds 40 to 44 of all roads (Tables IV and V)
 """
 import argparse

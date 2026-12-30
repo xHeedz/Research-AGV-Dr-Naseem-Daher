@@ -1,5 +1,5 @@
 """
-Section IV.B: the shapes and the weights of the four terms, with Table I.
+Section III.B: the shapes and the weights of the four terms, with Table I.
 
     python scripts/index_shapes_and_weights.py
 
